@@ -71,7 +71,7 @@ button,input,select{font:inherit;color:inherit}
     <button role="tab" data-tab="staff" aria-selected="false">Housekeepers</button>
   </nav>
 </div></div>
-<div class="crumb"><h1 id="ttl">Housekeeping report</h1><span class="rinfo" id="rinfo"></span><span class="sync" id="sync">Connecting…</span><div class="acts"><button type="button" class="fbtn" id="dlb" hidden>Download PDF report</button><button type="button" class="fbtn pri" id="upb">Upload Clock PMS+ report</button><button type="button" class="fbtn" id="signin" hidden>Sign in with Google</button><button type="button" class="fbtn" id="signout" hidden>Sign out</button><input type="file" id="upf" accept="application/pdf,.pdf" hidden></div></div>
+<div class="crumb"><h1 id="ttl">Housekeeping report</h1><span class="rinfo" id="rinfo"></span><span class="sync" id="sync">Connecting…</span><div class="acts"><button type="button" class="fbtn" id="dlb1" hidden>Daily report (1 page)</button><button type="button" class="fbtn" id="dlb" hidden>Full report with task sheets</button><button type="button" class="fbtn pri" id="upb">Upload Clock PMS+ report</button><button type="button" class="fbtn" id="signin" hidden>Sign in with Google</button><button type="button" class="fbtn" id="signout" hidden>Sign out</button><input type="file" id="upf" accept="application/pdf,.pdf" hidden></div></div>
 <div class="hol" id="hol" hidden></div>
 
 <style>
@@ -633,7 +633,64 @@ $('dlb').addEventListener('click',async()=>{const b=$('dlb');
  try{const blob=await makeReportPdf();await dl.save({filename:`GreenStar Oulu Housekeeping Assignment Report ${REPORT_DATE}.pdf`,data:blob});status('PDF report saved',1)}
  catch(err){const c=err&&err.code;if(c==='declined'){}else if(c==='host_unavailable'){status('This app cannot save files. Open the board in a browser or on a computer to download the PDF.')}else if(['unavailable','not_granted','capability_disabled','capability_removed'].includes(c)){b.hidden=true;status('Downloads are not available here.')}else status('Could not create the PDF: '+(err&&err.message||c||'error'))}
  finally{b.disabled=false;b.textContent=old}});
-dl={save:async({filename,data})=>{const url=URL.createObjectURL(data);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return {status:'saved'}}};$('dlb').hidden=false;
+dl={save:async({filename,data})=>{const url=URL.createObjectURL(data);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return {status:'saved'}}};$('dlb').hidden=false;$('dlb1').hidden=false;
+async function makeDailyPdf(){
+ const jsPDF=await getJsPdf();
+ const assigned=R.filter(r=>asg(r)&&hkOf(asg(r).hk)),turn=r=>r.da!=null&&r.ea!=null,cnt=(rs,t)=>rs.filter(r=>taskOf(r)===t).length;
+ const hn=HK.map(h=>({...h,rooms:R.filter(r=>asg(r)?.hk===h.id).sort((a,b)=>a.room-b.room)})).filter(h=>h.rooms.length);
+ const day=longDate(REPORT_DATE),who=new Set(assigned.map(r=>r.room));
+ const stay=R.filter(r=>!who.has(r.room)&&r.ia!=null).length,oth=R.filter(r=>!who.has(r.room)&&r.ia==null).length;
+ const pri=assigned.slice().sort((a,b)=>a.room-b.room).map(r=>{const n=[];if(turn(r))n.push('Turnover: clean first');if(r.instr)n.push(r.instr);if(r.detail)n.push(r.detail);if(r.note)n.push(r.note);return n.length?[String(r.room),hkName(asg(r).hk),taskOf(r),n.join(' · ')]:null}).filter(Boolean);
+ for(const sc of [1,.92,.85,.78,.72,.66,.6]){
+  const doc=new jsPDF({unit:'mm',format:'a4'}),W=210,L=15,CW=W-30,f=x=>x*sc;
+  const NAVY=[31,43,56],GREEN=[31,122,90],INK=[27,36,48],MUTE=[95,107,122],LINE=[217,222,229],SOFT=[243,245,248];
+  doc.setFillColor(...NAVY);doc.rect(0,0,W,24,'F');doc.setFillColor(...GREEN);doc.rect(0,24,W,1,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('GreenStar Oulu',L,11.5);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(200,210,221);doc.text('Daily Housekeeping Report',L,18);
+  doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(255,255,255);doc.text(day,W-L,11.5,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(200,210,221);doc.text(`Source: Clock PMS+ housekeeping report${HOLIDAY?' · Public holiday: '+HOLIDAY:''}`,W-L,18,{align:'right'});
+  // KPIs
+  const k=[[R.length,'Rooms in report'],[assigned.length,'Rooms to clean'],[cnt(assigned,'Departure'),'Departures'],[cnt(assigned,'Linen change'),'Linen changes'],[cnt(assigned,'Dirty room'),'Dirty rooms'],[assigned.filter(turn).length,'Turnovers'],[R.filter(r=>r.ea!=null).length,'Arrivals expected'],[hn.length,'Housekeepers']];
+  let y=31;const kw=CW/k.length,kh=f(15);doc.setFillColor(...SOFT);doc.rect(L,y,CW,kh,'F');doc.setFillColor(...GREEN);doc.rect(L,y,CW,.6,'F');
+  k.forEach(([v,l],i)=>{const x=L+i*kw;if(i){doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(x,y+1.5,x,y+kh-1.5)}doc.setFont('helvetica','bold');doc.setFontSize(f(15));doc.setTextColor(...INK);doc.text(String(v),x+2.5,y+f(7.5));doc.setFont('helvetica','normal');doc.setFontSize(f(6.6));doc.setTextColor(...MUTE);doc.text(doc.splitTextToSize(l,kw-4),x+2.5,y+f(11.6))});
+  y+=kh+f(7);
+  const base={margin:{left:L,right:L,top:10,bottom:14},theme:'plain',styles:{font:'helvetica',fontSize:f(8.2),textColor:INK,cellPadding:{top:f(1.5),bottom:f(1.5),left:1.4,right:1.4},valign:'middle',overflow:'linebreak'},
+   headStyles:{textColor:MUTE,fontStyle:'bold',fontSize:f(6.6),lineWidth:{bottom:.3},lineColor:INK},bodyStyles:{lineWidth:{bottom:.15},lineColor:LINE}};
+  const h2=(t,yy)=>{doc.setFont('helvetica','bold');doc.setFontSize(f(11));doc.setTextColor(...INK);doc.text(t,L,yy);return yy+f(2.5)};
+  y=h2('Assignments',y);
+  doc.autoTable({...base,startY:y,head:[['HOUSEKEEPER','FLOORS','ROOMS','DEP.','LINEN','DIRTY','ROOM NUMBERS (* = turnover, clean first)','DONE']],
+   body:hn.map(h=>[h.name,[...new Set(h.rooms.map(r=>r.floor))].join(', '),h.rooms.length,cnt(h.rooms,'Departure'),cnt(h.rooms,'Linen change'),cnt(h.rooms,'Dirty room'),h.rooms.map(r=>r.room+(turn(r)?'*':'')).join(', '),'']),
+   foot:[['Total','',assigned.length,cnt(assigned,'Departure'),cnt(assigned,'Linen change'),cnt(assigned,'Dirty room'),'','']],
+   footStyles:{fillColor:SOFT,fontStyle:'bold',textColor:INK,lineWidth:{top:.3},lineColor:INK},
+   columnStyles:{0:{fontStyle:'bold',cellWidth:24},1:{cellWidth:14},2:{halign:'right',cellWidth:12,fontStyle:'bold'},3:{halign:'right',cellWidth:10},4:{halign:'right',cellWidth:11},5:{halign:'right',cellWidth:11},7:{cellWidth:14}},
+   didParseCell:d=>{if((d.section==='head'||d.section==='foot')&&d.column.index>=2&&d.column.index<=5)d.cell.styles.halign='right'},
+   didDrawCell:d=>{if(d.section==='body'&&d.column.index===7){doc.setDrawColor(...INK);doc.setLineWidth(.3);const s=f(4);doc.rect(d.cell.x+(d.cell.width-s)/2,d.cell.y+(d.cell.height-s)/2,s,s)}}});
+  y=doc.lastAutoTable.finalY+f(7);
+  y=h2('Priority rooms and special instructions',y);
+  doc.autoTable({...base,startY:y,head:[['ROOM','HOUSEKEEPER','TASK','NOTES']],body:pri.length?pri:[['—','','','No priority rooms or special instructions today']],
+   columnStyles:{0:{fontStyle:'bold',cellWidth:13},1:{cellWidth:24},2:{cellWidth:22}}});
+  y=doc.lastAutoTable.finalY+f(6);
+  doc.setFont('helvetica','normal');doc.setFontSize(f(7.6));doc.setTextColor(...MUTE);
+  const note=doc.splitTextToSize(`Not assigned today: ${stay} regular stayovers and ${oth} clean or vacant rooms. Assigned: departures, linen changes (guest's 4th, 8th, 12th… night; none on public holidays) and dirty rooms, shared as equally as possible with at most 2 floors and 13 rooms per housekeeper.`,CW);
+  doc.text(note,L,y);y+=note.length*f(3.3)+f(9);
+  const sw=(CW-24)/3;['Prepared by','Supervisor check','Rooms released to reception at'].forEach((s,i)=>{const x=L+i*(sw+12);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(x,y,x+sw,y);doc.setFontSize(f(7.6));doc.setTextColor(...MUTE);doc.text(s,x,y+f(3.8))});
+  y+=f(6);
+  if(doc.getNumberOfPages()>1||y>287)continue;
+  doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(L,289,W-L,289);doc.setFontSize(7);doc.setTextColor(...MUTE);
+  doc.text(`GreenStar Oulu · Daily Housekeeping Report · ${day}`,L,292.5);doc.text(`Prepared ${new Date().toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}`,W-L,292.5,{align:'right'});
+  doc.setProperties({title:`Daily Housekeeping Report – ${fd(REPORT_DATE)}`,author:'GreenStar Oulu Housekeeping'});
+  return doc.output('blob');
+ }
+ throw new Error('Too many rooms and notes to fit on one page. Use “Download PDF report” instead.');
+}
+$('dlb1').addEventListener('click',async()=>{const b=$('dlb1');
+ if(!R.length){status('Upload a Clock PMS+ report first.');return}
+ if(!Object.values(AS).some(a=>hkOf(a.hk))){status('Assign rooms to housekeepers first, then download the daily report.');return}
+ b.disabled=true;const old=b.textContent;b.textContent='Preparing PDF…';
+ try{const blob=await makeDailyPdf();await dl.save({filename:`GreenStar Oulu Daily Housekeeping Report ${REPORT_DATE}.pdf`,data:blob});status('Daily report saved',1)}
+ catch(err){const c=err&&err.code;if(c==='declined'){}else if(c==='host_unavailable'){status('This app cannot save files. Open the board in a browser or on a computer to download the PDF.')}else if(['unavailable','not_granted','capability_disabled','capability_removed'].includes(c)){b.hidden=true;status('Downloads are not available here.')}else status('Could not create the daily report: '+(err&&err.message||c||'error'))}
+ finally{b.disabled=false;b.textContent=old}});
+
 
 draw();drawPeople();
 let MODE='shared';const SAVED=()=>MODE==='local'?'Saved in this browser only':'Saved for everyone with access';
