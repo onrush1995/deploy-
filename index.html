@@ -162,6 +162,7 @@ tfoot td{background:var(--head);font-weight:700;border-bottom:0;font-variant-num
 .staffbar form{display:flex;gap:8px;flex:1 1 280px}
 .staffbar input{flex:1;height:36px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--card);font-size:16px}
 .staffbar :disabled{opacity:.5;cursor:default}
+.floors{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-x:auto}.floors .ft td,.floors .ft th{vertical-align:middle}.floors .ft td.num,.floors .ft th.num{text-align:right}.floors p{padding:12px;margin:0}.over{color:var(--dirty);font-weight:700}
 .auto{display:grid;gap:4px;flex:1 1 320px}
 .auto p{margin:0;font-size:12.5px;color:var(--mute)}
 .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:10px;overflow-x:auto;margin-top:12px;padding-bottom:6px}
@@ -181,8 +182,9 @@ tfoot td{background:var(--head);font-weight:700;border-bottom:0;font-variant-num
 <section id="v-staff" hidden>
   <div class="staffbar">
     <form id="addf"><input id="newhk" maxlength="40" placeholder="Add a housekeeper" aria-label="Housekeeper name" autocomplete="off" disabled><button class="fbtn pri" type="submit" disabled>Add</button></form>
-    <div class="auto"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="fbtn" id="autob" disabled>Auto-assign by sector</button><button type="button" class="fbtn" id="clrall" disabled>Clear all assignments</button></div><p id="autop">Splits departures, linen changes and dirty rooms that nobody has yet among the housekeepers, sharing them as equally as possible, with at most 2 floors per person.</p></div>
+    <div class="auto"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="fbtn" id="autob" disabled>Auto-assign floors</button><button type="button" class="fbtn" id="clrall" disabled>Clear all assignments</button></div><p id="autop">Splits departures, linen changes and dirty rooms that nobody has yet among the housekeepers, sharing them as equally as possible, with at most 2 floors per person.</p></div>
   </div>
+  <div class="floors" id="floors"></div>
   <div class="cols" id="cols"></div>
 </section>
 </main>
@@ -250,7 +252,8 @@ const hkOf=id=>HK.find(h=>h.id===id);const hkName=id=>hkOf(id)?.name||'';
 const colOf=id=>{const i=HK.findIndex(h=>h.id===id);return i<0?'#94a3b8':PAL[i%PAL.length]};
 const ini=n=>String(n||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const av=id=>`<span class="av" style="background:${colOf(id)}" aria-hidden="true">${esc(ini(hkName(id)))}</span>`;
-const asg=r=>AS[r.room]||null;
+let FL={};
+const asg=r=>{const h=FL[r.floor];if(!h||!needs(r))return null;return {room:r.room,hk:h,status:AS[r.room]?.status||'To do'}};
 const live=()=>!!db&&canWrite&&loaded;
 const cur=r=>{const a=asg(r);if(!a)return r.hk;return a.status==='Done'?'Clean':a.status==='Inspected'?'Inspected':a.status==='In progress'?'In progress':r.hk};
 const chip=s=>`<span class="ch c-${s.split(' ')[0]}">${esc(s)}</span>`;
@@ -285,11 +288,10 @@ const SUMS=[
  {k:'dep',l:'Departures',t:r=>r.da!=null},{k:'inh',l:'In hotel',t:r=>r.ia!=null},{k:'exp',l:'Expected',t:r=>r.ea!=null},
  {k:'lin',l:'Linen change',t:r=>act(r)==='Stayover with linen change'},{k:'dirty',l:'Dirty now',t:r=>cur(r)==='Dirty'},{k:'una',l:'To assign',t:r=>needs(r)&&!asg(r)},{k:'cm',l:'With comments',t:r=>!!(r.instr||r.detail||r.note)}];
 const COLS=[
- {k:'sel',ns:1,l:'Select'},
  {k:'room',l:'Room | Sector',v:r=>r.room,h:r=>`<div class="rn">${r.room} <span>/ ${esc(r.type)}</span></div><div class="sub">${sec(r)}${r.note?' | '+esc(r.note):''}</div><div class="ok">OK</div>`},
  {k:'st',l:'Housekeeping status',v:r=>['Dirty','In progress','Clean','Inspected'].indexOf(cur(r)),h:r=>chip(cur(r))+(r.detail?`<div class="sub">${esc(r.detail)}</div>`:'')+(cur(r)!==r.hk?`<div class="sub">Report: ${r.hk}</div>`:'')},
  {k:'act',l:'Activity',v:r=>act(r)?ACTS.indexOf(act(r)):-1,h:actTag},
- {k:'who',l:'Housekeeper',v:r=>hkName(asg(r)?.hk)||'',h:r=>{const a=asg(r);return `<select class="cs" data-who="${r.room}" aria-label="Housekeeper for room ${r.room}" ${live()?'':'disabled'}><option value="">—</option>${HK.map(h=>`<option value="${esc(h.id)}" ${a?.hk===h.id?'selected':''}>${esc(h.name)}</option>`).join('')}</select>`}},
+ {k:'who',l:'Housekeeper',v:r=>hkName(asg(r)?.hk)||'',h:r=>{const a=asg(r);return a?`<span>${esc(hkName(a.hk))}</span>`:(needs(r)?'<span class="sub">Floor not assigned</span>':'')}},
  {k:'dep',l:'Departures',v:r=>tot(r.da,r.dc),h:r=>r.da==null?'':`<span class="num">${pp(r.da,r.dc)}</span>`},
  {k:'inh',l:'In Hotel',v:r=>tot(r.ia,r.ic),h:r=>r.ia==null?'':`<span class="num">${pp(r.ia,r.ic)}</span><div class="sub">(${fd(r.arr)}, Night ${r.night} / ${r.tot})</div>`},
  {k:'exp',l:'Expected',v:r=>tot(r.ea,r.ec),h:r=>r.ea==null?'':`<span class="num">${pp(r.ea,r.ec)}</span>`}
@@ -305,7 +307,7 @@ function groups(rs){if(!S.grp)return [['',rs]];const m=new Map();rs.forEach(r=>{
 const tt=(rs,a,c)=>{const n=rs.filter(r=>r[a]!=null);return [n.length,n.reduce((s,r)=>s+r[a],0)+' + '+n.reduce((s,r)=>s+(r[c]||0),0)]};
 function drawReport(rs){
  $('hd').innerHTML=COLS.map(c=>{if(c.ns)return `<th><input type="checkbox" class="ck" id="ckall" aria-label="Select all shown rooms" ${live()?'':'disabled'}></th>`;const s=c.k===S.sort;return `<th ${s?`aria-sort="${S.dir>0?'ascending':'descending'}"`:''}><button type="button" data-k="${c.k}">${c.l}<span class="ar">${s?(S.dir>0?'▲':'▼'):'↕'}</span></button></th>`}).join('');
- $('ckall').checked=rs.length>0&&rs.every(r=>sel.has(r.room));
+ if($('ckall'))$('ckall').checked=rs.length>0&&rs.every(r=>sel.has(r.room));
  const row=r=>{const cm=comment(r);return `<tr class="r${sel.has(r.room)?' sel':''}${cm?' has':''}" tabindex="0" data-r="${r.room}">${COLS.map(c=>c.ns?`<td data-l=""><input type="checkbox" class="ck" data-ck="${r.room}" aria-label="Select room ${r.room}" ${sel.has(r.room)?'checked':''} ${live()?'':'disabled'}></td>`:`<td data-l="${esc(c.l)}">${c.h(r)}</td>`).join('')}</tr>${cm?`<tr class="cm"><td colspan="${COLS.length}">comment${cm}</td></tr>`:''}`};
  $('tb').innerHTML=rs.length?groups(rs).map(([k,g])=>(k?`<tr class="grp"><td colspan="${COLS.length}">${esc(k)}<small>${g.length} rooms · ${g.filter(r=>cur(r)==='Dirty').length} dirty</small></td></tr>`:'')+g.map(row).join('')).join(''):`<tr><td colspan="${COLS.length}" class="empty">${R.length?'No rooms match these filters.':'No report loaded yet. Press “Upload Clock PMS+ report” and choose the housekeeping PDF exported from Clock PMS+.'}</td></tr>`;
  const d=tt(rs,'da','dc'),i=tt(rs,'ia','ic'),e=tt(rs,'ea','ec');
@@ -316,14 +318,17 @@ function drawMonitor(rs){
  $('mon').innerHTML=rs.length?gs.map(([k,g])=>`<h2>${esc(k)}<small>${g.length} rooms · ${g.filter(r=>cur(r)==='Dirty').length} dirty · ${g.filter(r=>['Clean','Inspected'].includes(cur(r))).length} ready</small></h2><div class="tiles">${g.map(r=>{const a=asg(r),s=cur(r);
   return `<button type="button" class="tl ${s.split(' ')[0]}${sel.has(r.room)?' sel':''}" data-r="${r.room}" aria-label="Room ${r.room}, ${s}${a?', '+esc(hkName(a.hk)):''}"><b>${r.room}<span class="occ">${r.da!=null?'<i class="D">OUT</i>':''}${r.ia!=null?'<i class="S">IN</i>':''}${r.ea!=null?'<i class="A">EXP</i>':''}</span></b><span class="st">${esc(s)}</span>${act(r)==='Stayover with linen change'?'<span class="act a1" style="justify-self:start">Linen change</span>':''}<span class="wh">${a?esc(hkName(a.hk)):'—'}</span>${r.instr||r.detail||r.note?'<span class="nt" aria-hidden="true">!</span>':''}</button>`}).join('')}</div>`).join(''):`<p class="empty">${R.length?'No rooms match these filters.':'No report loaded yet. Press “Upload Clock PMS+ report” and choose the housekeeping PDF exported from Clock PMS+.'}</p>`;
 }
+function floorList(){const m={};R.forEach(r=>{const x=(m[r.floor]=m[r.floor]||{f:r.floor,all:0,need:[]});x.all++;if(needs(r))x.need.push(r)});return Object.values(m).sort((a,b)=>a.f-b.f)}
 function drawStaff(){
+ const fl=floorList(),dis=live()&&HK.length?'':'disabled';
  $('autob').disabled=$('clrall').disabled=!live()||!HK.length;
- const un=R.filter(r=>needs(r)&&!asg(r)).length;
- $('autop').textContent=HK.length?`${un} departures, linen changes or dirty rooms have nobody yet.` + ` Regular stayovers are not assigned. Auto-assign shares them as equally as possible, with at most 2 floors per person and as few floors as it can.`:'Add housekeepers first, then assign rooms here, in the report, or with auto-assign.';
- const col=(id,name,list)=>{const n=list.length,dn=list.filter(r=>['Done','Inspected'].includes(asg(r)?.status)).length,ip=list.filter(r=>asg(r)?.status==='In progress').length;
-  return `<div class="col"><div class="colh"><div class="t">${id?av(id):''}${esc(name)}${id&&live()?`<button type="button" class="x" data-rm="${esc(id)}">Remove</button>`:''}</div>${id?`<div class="bar" role="img" aria-label="${dn} of ${n} done"><i style="width:${n?dn/n*100:0}%;background:var(--clean)"></i><i style="width:${n?ip/n*100:0}%;background:var(--prog)"></i></div>`:''}<small>${n} room${n===1?'':'s'}${id?` · ${dn} done · ${ip} in progress · floors ${[...new Set(list.map(r=>r.floor))].join(', ')||'–'}`:''}</small></div>
+ const unf=fl.filter(x=>x.need.length&&!(FL[x.f]&&hkOf(FL[x.f])));
+ $('autop').textContent=!HK.length?'Add housekeepers first, then give each one whole floors.':`Each housekeeper takes whole floors. ${unf.length?`${unf.length} floor${unf.length>1?'s':''} with rooms to clean ${unf.length>1?'have':'has'} nobody yet. `:'Every floor with rooms to clean has a housekeeper. '}Auto-assign shares the floors so room counts are as even as possible, at most ${MAXF} floors each.`;
+ $('floors').innerHTML=R.length?`<table class="ft"><thead><tr><th>Floor</th><th class="num">To clean</th><th class="num">Departures</th><th class="num">Linen change</th><th class="num">Dirty</th><th>Housekeeper</th></tr></thead><tbody>${fl.map(x=>{const h=FL[x.f];return `<tr><td><b>Floor ${x.f}</b></td><td class="num"><b>${x.need.length}</b></td><td class="num">${x.need.filter(r=>r.da!=null).length}</td><td class="num">${x.need.filter(r=>act(r)==='Stayover with linen change').length}</td><td class="num">${x.need.filter(r=>r.hk==='Dirty'&&r.da==null).length}</td><td><select class="cs" data-floor="${x.f}" aria-label="Housekeeper for floor ${x.f}" ${dis}><option value="">Not assigned</option>${HK.map(k=>`<option value="${esc(k.id)}" ${h===k.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table>`:'<p class="sub">Upload a report to see the floors.</p>';
+ const col=(id,name,list)=>{const n=list.length,dn=list.filter(r=>['Done','Inspected'].includes(asg(r)?.status)).length,ip=list.filter(r=>asg(r)?.status==='In progress').length,fls=id?Object.keys(FL).filter(f=>FL[f]===id).sort((a,b)=>a-b):[];
+  return `<div class="col"><div class="colh"><div class="t">${id?av(id):''}${esc(name)}${id&&live()?`<button type="button" class="x" data-rm="${esc(id)}">Remove</button>`:''}</div>${id?`<div class="bar" role="img" aria-label="${dn} of ${n} done"><i style="width:${n?dn/n*100:0}%;background:var(--clean)"></i><i style="width:${n?ip/n*100:0}%;background:var(--prog)"></i></div>`:''}<small>${id?`${fls.length?'Floor'+(fls.length>1?'s ':' ')+fls.join(' and '):'No floor yet'} · `:''}${n} room${n===1?'':'s'}${id&&n>CAP?` <span class="over">(over ${CAP})</span>`:''}${id?` · ${dn} done · ${ip} in progress`:''}</small></div>
   <div class="colb">${list.sort((a,b)=>a.room-b.room).map(r=>`<button type="button" class="it" data-r="${r.room}"><b>${r.room}</b><span class="sub">${esc(act(r)||r.occ)}</span>${chip(id?(asg(r).status==='In progress'?'In progress':asg(r).status):cur(r))}</button>`).join('')||'<p class="sub" style="padding:8px">Nothing assigned.</p>'}</div></div>`};
- $('cols').innerHTML=HK.map(h=>col(h.id,h.name,R.filter(r=>asg(r)?.hk===h.id))).join('')+col('','Not assigned',R.filter(r=>needs(r)&&!asg(r)));
+ $('cols').innerHTML=HK.map(h=>col(h.id,h.name,R.filter(r=>asg(r)?.hk===h.id))).join('')+(unf.length?col('','Not assigned',R.filter(r=>needs(r)&&!asg(r))):'');
 }
 function draw(){
  const T={report:'Housekeeping report',monitor:'Live monitor',staff:'Housekeepers'};
@@ -336,7 +341,7 @@ function draw(){
  $('sums').innerHTML=SUMS.map(s=>`<button type="button" class="sum${S.sum===s.k?' on':''}" data-s="${s.k}" aria-pressed="${S.sum===s.k}"><b>${R.filter(s.t).length}</b><span>${s.l}</span></button>`).join('');
  const rs=rows();
  if(S.tab==='report')drawReport(rs);else if(S.tab==='monitor')drawMonitor(rs);else drawStaff();
- $('bulk').classList.toggle('on',sel.size>0&&live()&&S.tab==='report');$('bn').textContent=`${sel.size} selected`;
+ $('bulk').classList.remove('on');$('bn').textContent=`${sel.size} selected`;
  if(openRoom)drawDrawer();
  save();
 }
@@ -351,7 +356,7 @@ function drawDrawer(){
   ['Guest(s)',r.guests,1],['Company / source',r.company,1],['Booking #',r.bk],['Group / ref',r.ref],['Booking dates',r.bfrom?fds(r.bfrom)+' – '+fds(r.bto):'']].filter(x=>x[1]!==''&&x[1]!=null);
  $('drawer').innerHTML=`<div class="dh"><b id="dt">Room ${r.room}</b>${chip(cur(r))}<button type="button" class="x" id="dclose" aria-label="Close">✕</button></div><div class="dbody">
  ${r.instr?`<div class="inst">${esc(r.instr)}</div>`:''}
- <div class="box"><h3>Housekeeper</h3><select id="dwho" aria-label="Housekeeper" ${dis}><option value="">Not assigned</option>${HK.map(h=>`<option value="${esc(h.id)}" ${a?.hk===h.id?'selected':''}>${esc(h.name)}</option>`).join('')}</select>
+ <div class="box"><h3>Housekeeper</h3><div>${a?`<b>${esc(hkName(a.hk))}</b>`:needs(r)?`Floor ${r.floor} has no housekeeper yet`:'No cleaning task today'}<div class="sub">Housekeepers take whole floors. Change floor ${r.floor} in the Housekeepers tab.</div></div>
  <h3>Task</h3><div class="steps" role="group" aria-label="Task status">${TASKS.map(t=>`<button type="button" data-ts="${t}" aria-pressed="${a?.status===t}" ${a&&live()?'':'disabled'}>${t}</button>`).join('')}</div>
  ${!db?'<span class="sub">Sign in with Google (top right) to assign rooms.</span>':!HK.length?'<span class="sub">Add housekeepers in the Housekeepers tab.</span>':''}</div>
  <dl class="dl">${f.map(x=>`<div class="${x[2]?'w':''}"><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl></div>`;
@@ -360,6 +365,8 @@ let lastF=null;
 function openD(n){lastF=document.activeElement;openRoom=n;drawDrawer();$('drawer').classList.add('on');$('drawer').setAttribute('aria-hidden','false');$('scrim').classList.add('on');$('dclose').focus()}
 function closeD(){openRoom=null;$('drawer').classList.remove('on');$('drawer').setAttribute('aria-hidden','true');$('scrim').classList.remove('on');lastF?.focus?.()}
 const status=(t,ok)=>{$('sync').textContent=t;$('sync').classList.toggle('ok',!!ok)};
+async function setStatus(room,s){if(!db)return;try{await db.doc('assign/'+room).set({room,status:s,at:Date.now()})}catch(e){status('Could not save: '+(e&&e.message||'not allowed'))}}
+async function setFloor(f,hk){if(!db)return;try{if(!hk)await db.doc('floors/'+f).delete();else await db.doc('floors/'+f).set({floor:f,hk,at:Date.now()})}catch(e){status('Could not save: '+(e&&e.message||'not allowed'))}}
 async function setAsg(room,hk,s){if(!db)return;
  try{if(!hk)await db.doc('assign/'+room).delete();else await db.doc('assign/'+room).set({room,hk,status:s||'To do',at:Date.now()})}catch(e){status('Could not save: '+(e&&e.message||'not allowed'))}}
 const toggle=n=>{sel.has(n)?sel.delete(n):sel.add(n);draw()};
@@ -374,7 +381,7 @@ $('cols').addEventListener('click',async e=>{const it=e.target.closest('.it');if
  const b=e.target.closest('[data-rm]');if(!b||!db)return;const id=b.dataset.rm,n=Object.values(AS).filter(a=>a.hk===id).length;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=n?`Remove & unassign ${n}?`:'Remove?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Remove'}},4000);return}
  try{for(const a of Object.values(AS).filter(a=>a.hk===id))await db.doc('assign/'+a.room).delete();await db.doc('housekeepers/'+id).delete()}catch(err){status('Could not remove: '+(err&&err.message||'not allowed'))}});
-$('drawer').addEventListener('click',e=>{if(e.target.closest('#dclose'))return closeD();const b=e.target.closest('[data-ts]');if(b&&openRoom&&AS[openRoom])setAsg(openRoom,AS[openRoom].hk,b.dataset.ts)});
+$('drawer').addEventListener('click',e=>{if(e.target.closest('#dclose'))return closeD();const b=e.target.closest('[data-ts]'),rr=R.find(x=>x.room===openRoom);if(b&&rr&&asg(rr))setStatus(openRoom,b.dataset.ts)});
 $('drawer').addEventListener('change',e=>{if(e.target.id==='dwho'&&openRoom){const a=AS[openRoom];setAsg(openRoom,e.target.value,a&&a.hk===e.target.value?a.status:'To do')}});
 $('scrim').addEventListener('click',closeD);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openRoom)closeD()});
 $('sums').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){S.sum=S.sum===b.dataset.s?'':b.dataset.s;draw()}});
@@ -420,13 +427,25 @@ function equalPlan(todo){const K=HK.length,n=todo.length;
   const pick=(under.length?under:ok).slice().sort((a,b)=>(fl[b.id].has(r.floor)-fl[a.id].has(r.floor))||near(a,r.floor)-near(b,r.floor)||load[a.id]-load[b.id])[0];
   if(!pick){left.push(r.room);continue}load[pick.id]++;fl[pick.id].add(r.floor);plan.push([r.room,pick.id])}
  return {plan,left}}
-$('autob').addEventListener('click',async()=>{const b=$('autob');const todo=R.filter(r=>needs(r)&&!asg(r)).sort((a,c)=>a.room-c.room);if(!todo.length||!HK.length)return;
- if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`Share ${todo.length} rooms equally?`;setTimeout(()=>{if(b.dataset.sure==='1'){b.dataset.sure='';b.textContent='Auto-assign by sector'}},5000);return}
- b.dataset.sure='';b.textContent='Auto-assign by sector';
- const {plan,left}=equalPlan(todo);status('Saving…');await Promise.all(plan.map(([n,h])=>setAsg(n,h,'To do')));status(left.length?`Saved. ${left.length} rooms could not be placed within ${MAXF} floors per person: ${left.join(', ')}`:'Saved for everyone with access',!left.length)});
-$('clrall').addEventListener('click',async()=>{const b=$('clrall'),n=Object.keys(AS).length;if(!n)return;
- if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`Unassign all ${n} rooms?`;setTimeout(()=>{if(b.dataset.sure==='1'){b.dataset.sure='';b.textContent='Clear all assignments'}},5000);return}
- b.dataset.sure='';b.textContent='Clear all assignments';status('Saving…');await Promise.all(Object.keys(AS).map(k=>db.doc('assign/'+k).delete().catch(()=>{})));status(SAVED(),1)});
+function floorSplit(fl,K){const w=fl.map(x=>x.need.length),n=w.length;
+ for(let mf=MAXF;mf<=n;mf++){const memo=new Map();
+  const go=(i,k)=>{if(i===n)return {mx:0,sq:0,g:[]};if(!k)return null;const key=i*100+k;if(memo.has(key))return memo.get(key);let best=null;
+   for(let j=i+1;j<=Math.min(n,i+mf);j++){let s=0;for(let q=i;q<j;q++)s+=w[q];const rest=go(j,k-1);if(!rest)continue;const c={mx:Math.max(s,rest.mx),sq:s*s+rest.sq,g:[[i,j],...rest.g]};
+    if(!best||c.mx<best.mx||(c.mx===best.mx&&c.sq<best.sq))best=c}
+   memo.set(key,best);return best};
+  const r=go(0,K);if(r)return r.g.map(([i,j])=>fl.slice(i,j))}
+ return null}
+$('floors').addEventListener('change',e=>{const s=e.target.closest('[data-floor]');if(s)setFloor(+s.dataset.floor,s.value)});
+$('autob').addEventListener('click',async()=>{const b=$('autob');const fl=floorList().filter(x=>x.need.length);if(!fl.length||!HK.length)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`Share ${fl.length} floors among ${HK.length} housekeepers?`;setTimeout(()=>{if(b.dataset.sure==='1'){b.dataset.sure='';b.textContent='Auto-assign floors'}},5000);return}
+ b.dataset.sure='';b.textContent='Auto-assign floors';
+ const groups=floorSplit(fl,HK.length);if(!groups)return;status('Saving…');
+ await Promise.all(groups.flatMap((g,k)=>g.map(x=>setFloor(x.f,HK[k].id))));
+ const over=groups.map((g,k)=>({n:HK[k].name,c:g.reduce((s,x)=>s+x.need.length,0),f:g.map(x=>x.f)})).filter(x=>x.c>CAP);
+ status(over.length?`Saved. ${over.map(x=>`${x.n} has ${x.c} rooms on floor ${x.f.join(' and ')}`).join('; ')}: more than ${CAP}, because a floor is not split.`:SAVED_TXT(),!over.length)});
+$('clrall').addEventListener('click',async()=>{const b=$('clrall'),n=Object.keys(FL).length+Object.keys(AS).length;if(!n)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`Clear ${Object.keys(FL).length} floor assignments and task progress?`;setTimeout(()=>{if(b.dataset.sure==='1'){b.dataset.sure='';b.textContent='Clear all assignments'}},5000);return}
+ b.dataset.sure='';b.textContent='Clear all assignments';status('Saving…');await Promise.all([...Object.keys(FL).map(k=>db.doc('floors/'+k).delete().catch(()=>{})),...Object.keys(AS).map(k=>db.doc('assign/'+k).delete().catch(()=>{}))]);status(SAVED_TXT(),1)});
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load a helper library. Check your connection and try again.'));document.head.appendChild(s)});
 let pdfReady=null;
@@ -528,13 +547,13 @@ $('upf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
    <div><b>${esc(f.name)}</b><br><span class="sub">Report date ${esc(longDate(res.date))}${hol?' · public holiday: '+esc(hol):''}${res.date===REPORT_DATE?' · same date as the report on the board':''}</span></div>
    <div class="mgrid"><div><b>${res.rooms.length}</b><span>Rooms</span></div><div><b>${t.rooms[0]}</b><span>Departures</span></div><div><b>${t.rooms[1]}</b><span>In hotel</span></div><div><b>${t.rooms[2]}</b><span>Expected</span></div><div><b>${res.rooms.filter(r=>r[4]==='Dirty').length}</b><span>Dirty</span></div><div><b>${res.rooms.filter(r=>r[10]).length}</b><span>With comments</span></div></div>
    <div class="mok ${okAll&&res.check.hasFooter?'good':'bad'}">${res.check.hasFooter?(okAll?'✓ Rooms and guests match the totals at the end of the report.':'⚠ Totals differ from the end of the report. Check the rooms after loading.'):'⚠ No totals found at the end of the report to check against.'}</div>
-   ${db&&canWrite?`<label><input type="checkbox" id="mclr" ${Object.keys(AS).length?'checked':''}> Clear the current housekeeper assignments (${Object.keys(AS).length} rooms) to start a new day</label>`:'<p class="sub">You are not signed in, so this report loads in this browser only and is not saved for others.</p>'}`,
+   ${db&&canWrite?`<label><input type="checkbox" id="mclr" ${Object.keys(FL).length||Object.keys(AS).length?'checked':''}> Clear the current floor assignments and task progress to start a new day</label>`:'<p class="sub">You are not signed in, so this report loads in this browser only and is not saved for others.</p>'}`,
    '<button class="fbtn" type="button" data-m="cancel">Cancel</button><button class="fbtn pri" type="button" data-m="load">Load report</button>');
  }catch(err){modal('Could not read the report',`<p>${esc(err&&err.message||err)}</p><p class="sub">Upload the housekeeping report exported from Clock PMS+ as a PDF, like the one this board started with.</p>`,'<button class="fbtn" type="button" data-m="cancel">Close</button>')}});
 $('modal').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;
  if(b.dataset.m==='cancel'){pending=null;return closeM()}
  if(b.dataset.m==='load'&&pending){const p=pending,clr=$('mclr')?.checked,at=Date.now();b.disabled=true;b.textContent='Loading…';
-  try{if(db&&canWrite){if(clr)await Promise.all(Object.keys(AS).map(k=>db.doc('assign/'+k).delete().catch(()=>{})));
+  try{if(db&&canWrite){if(clr)await Promise.all([...Object.keys(FL).map(k=>db.doc('floors/'+k).delete().catch(()=>{})),...Object.keys(AS).map(k=>db.doc('assign/'+k).delete().catch(()=>{}))]);
      await db.doc('report/current').set({date:p.date,file:String(p.file).slice(0,200),at,json:JSON.stringify(p.rooms)})}
    applyReport({date:p.date,file:p.file,at,rooms:p.rooms});pending=null;closeM();status(db&&canWrite?(MODE==='local'?'Report loaded and saved in this browser':'Report loaded for everyone with access'):'Report loaded in this browser only',1)}
   catch(err){b.disabled=false;b.textContent='Load report';$('mbody').insertAdjacentHTML('beforeend',`<p class="mok bad">Could not save: ${esc(err&&err.message||'not allowed')}</p>`)}}});
@@ -567,7 +586,7 @@ async function makeReportPdf(){
  band(true);
  doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('Daily assignment summary',L,44);
  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(doc.splitTextToSize('Cleaning tasks for departures, linen changes and dirty rooms, allocated to the housekeeping team from the Clock PMS+ housekeeping export.',CW),L,51);
- const meta=[['REPORT DATE',fd(REPORT_DATE)],['SOURCE','Clock PMS+ housekeeping report'],['PREPARED',new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})],['ALLOCATION RULE','Equal share, max 2 floors and 13 rooms per person']];
+ const meta=[['REPORT DATE',fd(REPORT_DATE)],['SOURCE','Clock PMS+ housekeeping report'],['PREPARED',new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})],['ALLOCATION RULE','Whole floors per housekeeper, balanced by rooms to clean']];
  const mx=[0,32,78,106];meta.forEach(([k,v],i)=>{doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...MUTE);doc.text(k,L+mx[i],62);doc.setFont('helvetica',i===0?'bold':'normal');doc.setFontSize(8.8);doc.setTextColor(...INK);doc.text(doc.splitTextToSize(v,i===3?CW-106:(mx[i+1]-mx[i]-3)),L+mx[i],67)});
  const k=[[assigned.length,'Rooms to service'],[cnt(assigned,'Departure'),'Departures'],[cnt(assigned,'Linen change'),'Linen changes'],[cnt(assigned,'Dirty room'),'Dirty rooms'],[assigned.filter(turn).length,'Same-day turnovers'],[hn.length,'Housekeepers']];
  const ky=78,kw=CW/6;doc.setFillColor(...SOFT);doc.rect(L,ky,CW,20,'F');doc.setFillColor(...GREEN);doc.rect(L,ky,CW,.7,'F');
@@ -628,7 +647,7 @@ async function makeReportPdf(){
 }
 let dl=null;
 $('dlb').addEventListener('click',async()=>{const b=$('dlb');
- if(!Object.values(AS).some(a=>hkOf(a.hk))){status('Assign rooms to housekeepers first, then download the report.');return}
+ if(!R.some(r=>{const a=asg(r);return a&&hkOf(a.hk)})){status('Give the floors to housekeepers first, then download the report.');return}
  b.disabled=true;const old=b.textContent;b.textContent='Preparing PDF…';
  try{const blob=await makeReportPdf();await dl.save({filename:`GreenStar Oulu Housekeeping Assignment Report ${REPORT_DATE}.pdf`,data:blob});status('PDF report saved',1)}
  catch(err){const c=err&&err.code;if(c==='declined'){}else if(c==='host_unavailable'){status('This app cannot save files. Open the board in a browser or on a computer to download the PDF.')}else if(['unavailable','not_granted','capability_disabled','capability_removed'].includes(c)){b.hidden=true;status('Downloads are not available here.')}else status('Could not create the PDF: '+(err&&err.message||c||'error'))}
@@ -671,7 +690,7 @@ async function makeDailyPdf(){
    columnStyles:{0:{fontStyle:'bold',cellWidth:13},1:{cellWidth:24},2:{cellWidth:22}}});
   y=doc.lastAutoTable.finalY+f(6);
   doc.setFont('helvetica','normal');doc.setFontSize(f(7.6));doc.setTextColor(...MUTE);
-  const note=doc.splitTextToSize(`Not assigned today: ${stay} regular stayovers and ${oth} clean or vacant rooms. Assigned: departures, linen changes (guest's 4th, 8th, 12th… night; none on public holidays) and dirty rooms, shared as equally as possible with at most 2 floors and 13 rooms per housekeeper.`,CW);
+  const note=doc.splitTextToSize(`Not assigned today: ${stay} regular stayovers and ${oth} clean or vacant rooms. Assigned: departures, linen changes (guest's 4th, 8th, 12th… night; none on public holidays) and dirty rooms, each housekeeper takes whole floors, balanced by rooms to clean.`,CW);
   doc.text(note,L,y);y+=note.length*f(3.3)+f(9);
   const sw=(CW-24)/3;['Prepared by','Supervisor check','Rooms released to reception at'].forEach((s,i)=>{const x=L+i*(sw+12);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(x,y,x+sw,y);doc.setFontSize(f(7.6));doc.setTextColor(...MUTE);doc.text(s,x,y+f(3.8))});
   y+=f(6);
@@ -685,7 +704,7 @@ async function makeDailyPdf(){
 }
 $('dlb1').addEventListener('click',async()=>{const b=$('dlb1');
  if(!R.length){status('Upload a Clock PMS+ report first.');return}
- if(!Object.values(AS).some(a=>hkOf(a.hk))){status('Assign rooms to housekeepers first, then download the daily report.');return}
+ if(!R.some(r=>{const a=asg(r);return a&&hkOf(a.hk)})){status('Give the floors to housekeepers first, then download the daily report.');return}
  b.disabled=true;const old=b.textContent;b.textContent='Preparing PDF…';
  try{const blob=await makeDailyPdf();await dl.save({filename:`GreenStar Oulu Daily Housekeeping Report ${REPORT_DATE}.pdf`,data:blob});status('Daily report saved',1)}
  catch(err){const c=err&&err.code;if(c==='declined'){}else if(c==='host_unavailable'){status('This app cannot save files. Open the board in a browser or on a computer to download the PDF.')}else if(['unavailable','not_granted','capability_disabled','capability_removed'].includes(c)){b.hidden=true;status('Downloads are not available here.')}else status('Could not create the daily report: '+(err&&err.message||c||'error'))}
@@ -693,7 +712,7 @@ $('dlb1').addEventListener('click',async()=>{const b=$('dlb1');
 
 
 draw();drawPeople();
-let MODE='shared';const SAVED=()=>MODE==='local'?'Saved in this browser only':'Saved for everyone with access';
+let MODE='shared';const SAVED_TXT=()=>SAVED();const SAVED=()=>MODE==='local'?'Saved in this browser only':'Saved for everyone with access';
 function localAdapter(){const K='gsHKlocalData';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){st={}}
  const subs={},save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){status('This browser could not save the data (storage full or blocked).')}};
  const fire=c=>(subs[c]||[]).forEach(f=>f({metadata:{fromCache:false},docs:Object.keys(st).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>st[k]}))}));
@@ -708,9 +727,10 @@ function startData(c){db=c;canWrite=true;loaded=false;let got=0;const denied=err
  const ready=()=>{if(++got===2){loaded=true;status(SAVED(),1);$('addf').querySelectorAll('input,button').forEach(x=>x.disabled=!canWrite);draw()}};
  unsubs.push(db.collection('housekeepers').onSnapshot(s=>{HK=s.docs.map(d=>({id:d.id,name:String(d.data().name||''),at:+d.data().at||0})).sort((a,b)=>a.at-b.at||a.name.localeCompare(b.name,'fi'));drawPeople();draw();if(!s.metadata?.fromCache&&!ready.h){ready.h=1;ready()}},err=>fail('housekeepers',err)));
  unsubs.push(db.collection('report').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='current');if(!d)return;const x=d.data()||{};if(String(x.date)===REPORT_DATE&&+x.at===REPORT_META.at)return;let rooms=null;try{rooms=JSON.parse(String(x.json||''))}catch(e){}applyReport({date:String(x.date||''),file:x.file,at:x.at,rooms})},()=>{}));
+ unsubs.push(db.collection('floors').onSnapshot(s=>{const m={};s.docs.forEach(d=>{const x=d.data(),f=+(x.floor||d.id);if(f)m[f]=String(x.hk||'')});FL=m;draw()},()=>{}));
  unsubs.push(db.collection('assign').onSnapshot(s=>{const m={};s.docs.forEach(d=>{const x=d.data(),n=+(x.room||d.id);if(n)m[n]={room:n,hk:String(x.hk||''),status:TASKS.includes(x.status)?x.status:'To do'}});AS=m;draw();if(!s.metadata?.fromCache&&!ready.a){ready.a=1;ready()}},err=>fail('assignments',err)));
 }
-function stopData(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];db=null;loaded=false;HK=[];AS={};R=[];REPORT_META={file:'',at:0};sel.clear();if(openRoom)closeD();setupReport();drawPeople();draw()}
+function stopData(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];db=null;loaded=false;HK=[];AS={};FL={};R=[];REPORT_META={file:'',at:0};sel.clear();if(openRoom)closeD();setupReport();drawPeople();draw()}
 (async()=>{const cfg=window.FIREBASE_CONFIG;
  if(!cfg||!cfg.apiKey||/YOUR_/.test(cfg.apiKey)){MODE='local';startData(localAdapter());return}
  const FB='https://www.gstatic.com/firebasejs/10.12.2/';
