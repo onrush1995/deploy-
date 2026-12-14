@@ -7,20 +7,27 @@ A housekeeping board for GreenStar Oulu that reads the **Clock PMS+ housekeeping
 - Auto-assign: only departures, linen changes and dirty rooms; shared as equally as possible, at most 2 floors and 13 rooms per housekeeper
 - **Download PDF report**: summary, priority rooms and one task sheet per housekeeper
 
-**Before Firebase is set up**, the board still works fully on one computer: housekeepers, assignments and the last uploaded report are saved in that browser only (the status line says *Saved in this browser only*). Once you fill in `firebase-config.js`, everyone who signs in shares the same board.
+**Storage:** right now the board keeps housekeepers, assignments and the last uploaded report **in the browser only** (the status line says *Saved in this browser only*). Use the same computer and browser each day; clearing browser data empties the board. No sign-in is needed.
 
-Everything runs in the browser. The PDF is read on your own computer and is never uploaded anywhere except your own Firebase project.
+Later, to share one board between several computers, follow *Optional: shared board with Firebase* below.
+
+Everything runs in the browser. The PDF is read on your own computer and is not sent anywhere.
 
 ## Daily use
 
-1. Open the site and **Sign in with Google**.
-2. Press **Upload Clock PMS+ report** and choose the day's housekeeping PDF. Check the preview (the totals should show ✓) and press **Load report**.
-3. Go to **Housekeepers → Auto-assign by sector**, adjust by hand if needed.
-4. Press **Download PDF report** and print the task sheets.
+1. Press **Upload Clock PMS+ report** and choose the day's housekeeping PDF. Check the preview (the totals should show ✓) and press **Load report**.
+2. Go to **Housekeepers → Auto-assign by sector**, adjust by hand if needed.
+3. Press **Download PDF report** and print the task sheets.
 
-## One-time setup (about 10 minutes)
+## Turn on GitHub Pages
+**Repository → Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages` / `(root)` → Save.**
 
-### 1. Create the Firebase project (shared storage + sign-in)
+The site will be at <https://onrush1995.github.io/deploy-/> after a minute or two.
+
+## Optional: shared board with Firebase (later)
+When `firebase-config.js` holds real settings, the page loads Firebase, asks staff to sign in with Google, and everyone shares the same board.
+
+### Create the Firebase project
 1. Go to <https://console.firebase.google.com> → **Add project** (Google Analytics is not needed).
 2. **Build → Firestore Database → Create database** → choose a European location (e.g. `eur3` or `europe-north1`) → start in **production mode**.
 3. **Firestore → Rules**: paste the contents of [`firestore.rules`](firestore.rules), replace the example e-mail addresses with your team's Google accounts, and press **Publish**.
@@ -28,10 +35,5 @@ Everything runs in the browser. The PDF is read on your own computer and is neve
 5. **Authentication → Settings → Authorized domains → Add domain**: `onrush1995.github.io`
 6. **Project settings (gear) → Your apps → Web (`</>`)** → register an app → copy the `firebaseConfig` values into [`firebase-config.js`](firebase-config.js) and commit.
 
-### 2. Turn on GitHub Pages
-**Repository → Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages` / `(root)` → Save.**
-
-The site will be at <https://onrush1995.github.io/deploy-/> after a minute or two.
-
 ## Privacy
-Guest names from the uploaded report are stored only in your Firebase project and can be read only by the accounts listed in `firestore.rules`. The website itself contains no guest data. Do not commit report PDFs to this repository.
+Guest names from the uploaded report are stored only in the browser that loaded it (or, later, in your own Firebase project, readable only by the accounts listed in `firestore.rules`). Use a staff computer, not a public one. The website itself contains no guest data. Do not commit report PDFs to this repository.

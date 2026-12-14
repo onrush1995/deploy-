@@ -30,9 +30,6 @@ button,input,select{font:inherit;color:inherit}
 .hol{background:var(--progT);border-bottom:1px solid var(--line);padding:8px max(2vw,12px);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 </head>
 <body>
@@ -657,8 +654,11 @@ function startData(c){db=c;canWrite=true;loaded=false;let got=0;const denied=err
  unsubs.push(db.collection('assign').onSnapshot(s=>{const m={};s.docs.forEach(d=>{const x=d.data(),n=+(x.room||d.id);if(n)m[n]={room:n,hk:String(x.hk||''),status:TASKS.includes(x.status)?x.status:'To do'}});AS=m;draw();if(!s.metadata?.fromCache&&!ready.a){ready.a=1;ready()}},err=>fail('assignments',err)));
 }
 function stopData(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];db=null;loaded=false;HK=[];AS={};R=[];REPORT_META={file:'',at:0};sel.clear();if(openRoom)closeD();setupReport();drawPeople();draw()}
-(()=>{const cfg=window.FIREBASE_CONFIG;
- if(!window.firebase||!cfg||!cfg.apiKey||/YOUR_/.test(cfg.apiKey)){MODE='local';startData(localAdapter());return}
+(async()=>{const cfg=window.FIREBASE_CONFIG;
+ if(!cfg||!cfg.apiKey||/YOUR_/.test(cfg.apiKey)){MODE='local';startData(localAdapter());return}
+ const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+ try{for(const f of ['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(FB+f)}
+ catch(e){status('Could not reach Firebase. Using this browser only for now.');MODE='local';startData(localAdapter());return}
  firebase.initializeApp(cfg);const auth=firebase.auth(),fdb=firebase.firestore(),prov=new firebase.auth.GoogleAuthProvider();
  $('signin').addEventListener('click',async()=>{try{await auth.signInWithPopup(prov)}catch(err){if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')status('Sign-in failed: '+(err.message||err.code))}});
  $('signout').addEventListener('click',()=>auth.signOut());
