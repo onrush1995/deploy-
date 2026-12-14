@@ -384,7 +384,7 @@ $('sums').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b
 $('q').addEventListener('input',e=>{S.q=e.target.value;draw()});
 [['fType','type'],['fSec','sec'],['fSt','st'],['fAct','act'],['fWho','who'],['fGrp','grp']].forEach(([i,k])=>$(i).addEventListener('change',e=>{S[k]=e.target.value;draw()}));
 $('reset').addEventListener('click',()=>{S={...blank,tab:S.tab,sort:S.sort,dir:S.dir};draw()});
-$('bgo').addEventListener('click',async()=>{const v=$('bwho').value,rs=[...sel];$('bgo').disabled=true;status('Saving…');await Promise.all(rs.map(n=>setAsg(n,v,v&&AS[n]?.hk===v?AS[n].status:'To do')));sel.clear();$('bgo').disabled=false;status('Saved for everyone with access',1);draw()});
+$('bgo').addEventListener('click',async()=>{const v=$('bwho').value,rs=[...sel];$('bgo').disabled=true;status('Saving…');await Promise.all(rs.map(n=>setAsg(n,v,v&&AS[n]?.hk===v?AS[n].status:'To do')));sel.clear();$('bgo').disabled=false;status(SAVED(),1);draw()});
 $('bclr').addEventListener('click',()=>{sel.clear();draw()});
 $('addf').addEventListener('submit',async e=>{e.preventDefault();const nm=$('newhk').value.trim().replace(/\s+/g,' ');if(!nm||!db)return;
  if(HK.some(h=>h.name.toLowerCase()===nm.toLowerCase())){status(nm+' is already on the list.');return}
@@ -429,7 +429,7 @@ $('autob').addEventListener('click',async()=>{const b=$('autob');const todo=R.fi
  const {plan,left}=equalPlan(todo);status('Saving…');await Promise.all(plan.map(([n,h])=>setAsg(n,h,'To do')));status(left.length?`Saved. ${left.length} rooms could not be placed within ${MAXF} floors per person: ${left.join(', ')}`:'Saved for everyone with access',!left.length)});
 $('clrall').addEventListener('click',async()=>{const b=$('clrall'),n=Object.keys(AS).length;if(!n)return;
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`Unassign all ${n} rooms?`;setTimeout(()=>{if(b.dataset.sure==='1'){b.dataset.sure='';b.textContent='Clear all assignments'}},5000);return}
- b.dataset.sure='';b.textContent='Clear all assignments';status('Saving…');await Promise.all(Object.keys(AS).map(k=>db.doc('assign/'+k).delete().catch(()=>{})));status('Saved for everyone with access',1)});
+ b.dataset.sure='';b.textContent='Clear all assignments';status('Saving…');await Promise.all(Object.keys(AS).map(k=>db.doc('assign/'+k).delete().catch(()=>{})));status(SAVED(),1)});
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load a helper library. Check your connection and try again.'));document.head.appendChild(s)});
 let pdfReady=null;
@@ -539,7 +539,7 @@ $('modal').addEventListener('click',async e=>{const b=e.target.closest('[data-m]
  if(b.dataset.m==='load'&&pending){const p=pending,clr=$('mclr')?.checked,at=Date.now();b.disabled=true;b.textContent='Loading…';
   try{if(db&&canWrite){if(clr)await Promise.all(Object.keys(AS).map(k=>db.doc('assign/'+k).delete().catch(()=>{})));
      await db.doc('report/current').set({date:p.date,file:String(p.file).slice(0,200),at,json:JSON.stringify(p.rooms)})}
-   applyReport({date:p.date,file:p.file,at,rooms:p.rooms});pending=null;closeM();status(db&&canWrite?'Report loaded for everyone with access':'Report loaded in this browser only',1)}
+   applyReport({date:p.date,file:p.file,at,rooms:p.rooms});pending=null;closeM();status(db&&canWrite?(MODE==='local'?'Report loaded and saved in this browser':'Report loaded for everyone with access'):'Report loaded in this browser only',1)}
   catch(err){b.disabled=false;b.textContent='Load report';$('mbody').insertAdjacentHTML('beforeend',`<p class="mok bad">Could not save: ${esc(err&&err.message||'not allowed')}</p>`)}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden){pending=null;closeM()}});
 const validRows=a=>Array.isArray(a)&&a.length>0&&a.length<3000&&a.every(r=>Array.isArray(r)&&r.length===24&&Number.isInteger(r[0])&&Number.isInteger(r[1]));
@@ -639,20 +639,26 @@ $('dlb').addEventListener('click',async()=>{const b=$('dlb');
 dl={save:async({filename,data})=>{const url=URL.createObjectURL(data);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return {status:'saved'}}};$('dlb').hidden=false;
 
 draw();drawPeople();
+let MODE='shared';const SAVED=()=>MODE==='local'?'Saved in this browser only':'Saved for everyone with access';
+function localAdapter(){const K='gsHKlocalData';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){st={}}
+ const subs={},save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){status('This browser could not save the data (storage full or blocked).')}};
+ const fire=c=>(subs[c]||[]).forEach(f=>f({metadata:{fromCache:false},docs:Object.keys(st).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>st[k]}))}));
+ return {collection:c=>({onSnapshot:cb=>{(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>fire(c),0);return()=>{subs[c]=subs[c].filter(x=>x!==cb)}}}),
+  doc:p=>{const c=p.slice(0,p.indexOf('/'));return {set:async v=>{st[p]=JSON.parse(JSON.stringify(v));save();fire(c)},delete:async()=>{delete st[p];save();fire(c)}}}}}
 function fsAdapter(fdb){return {
  collection:c=>({onSnapshot:(cb,err)=>fdb.collection(c).onSnapshot(s=>cb({metadata:{fromCache:s.metadata.fromCache},docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)}),
  doc:p=>{const i=p.indexOf('/'),r=fdb.collection(p.slice(0,i)).doc(p.slice(i+1));return {set:v=>r.set(v),delete:()=>r.delete()}}}}
 let unsubs=[];
 function startData(c){db=c;canWrite=true;loaded=false;let got=0;const denied=err=>/permission|insufficient/i.test(String(err&&(err.code||err.message)));
  const fail=(what,err)=>{canWrite=false;status(denied(err)?'Your Google account is not on this board’s allowed list. Ask the owner to add it.':`Could not load ${what}: `+(err&&err.message||'error'));draw()};
- const ready=()=>{if(++got===2){loaded=true;status('Saved for everyone with access',1);$('addf').querySelectorAll('input,button').forEach(x=>x.disabled=!canWrite);draw()}};
+ const ready=()=>{if(++got===2){loaded=true;status(SAVED(),1);$('addf').querySelectorAll('input,button').forEach(x=>x.disabled=!canWrite);draw()}};
  unsubs.push(db.collection('housekeepers').onSnapshot(s=>{HK=s.docs.map(d=>({id:d.id,name:String(d.data().name||''),at:+d.data().at||0})).sort((a,b)=>a.at-b.at||a.name.localeCompare(b.name,'fi'));drawPeople();draw();if(!s.metadata?.fromCache&&!ready.h){ready.h=1;ready()}},err=>fail('housekeepers',err)));
  unsubs.push(db.collection('report').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='current');if(!d)return;const x=d.data()||{};if(String(x.date)===REPORT_DATE&&+x.at===REPORT_META.at)return;let rooms=null;try{rooms=JSON.parse(String(x.json||''))}catch(e){}applyReport({date:String(x.date||''),file:x.file,at:x.at,rooms})},()=>{}));
  unsubs.push(db.collection('assign').onSnapshot(s=>{const m={};s.docs.forEach(d=>{const x=d.data(),n=+(x.room||d.id);if(n)m[n]={room:n,hk:String(x.hk||''),status:TASKS.includes(x.status)?x.status:'To do'}});AS=m;draw();if(!s.metadata?.fromCache&&!ready.a){ready.a=1;ready()}},err=>fail('assignments',err)));
 }
 function stopData(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];db=null;loaded=false;HK=[];AS={};R=[];REPORT_META={file:'',at:0};sel.clear();if(openRoom)closeD();setupReport();drawPeople();draw()}
 (()=>{const cfg=window.FIREBASE_CONFIG;
- if(!window.firebase||!cfg||!cfg.apiKey||/YOUR_/.test(cfg.apiKey)){status('Shared storage is not set up yet (see README). Reports can be viewed but assignments are not saved.');return}
+ if(!window.firebase||!cfg||!cfg.apiKey||/YOUR_/.test(cfg.apiKey)){MODE='local';startData(localAdapter());return}
  firebase.initializeApp(cfg);const auth=firebase.auth(),fdb=firebase.firestore(),prov=new firebase.auth.GoogleAuthProvider();
  $('signin').addEventListener('click',async()=>{try{await auth.signInWithPopup(prov)}catch(err){if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')status('Sign-in failed: '+(err.message||err.code))}});
  $('signout').addEventListener('click',()=>auth.signOut());

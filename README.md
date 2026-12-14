@@ -7,6 +7,8 @@ A housekeeping board for GreenStar Oulu that reads the **Clock PMS+ housekeeping
 - Auto-assign: only departures, linen changes and dirty rooms; shared as equally as possible, at most 2 floors and 13 rooms per housekeeper
 - **Download PDF report**: summary, priority rooms and one task sheet per housekeeper
 
+**Before Firebase is set up**, the board still works fully on one computer: housekeepers, assignments and the last uploaded report are saved in that browser only (the status line says *Saved in this browser only*). Once you fill in `firebase-config.js`, everyone who signs in shares the same board.
+
 Everything runs in the browser. The PDF is read on your own computer and is never uploaded anywhere except your own Firebase project.
 
 ## Daily use
