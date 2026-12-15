@@ -363,6 +363,27 @@ body.ed-on .bulk .go{background:var(--red);color:#fff;border-color:var(--red)}
 body.ed-on .tip{background:var(--ink);color:var(--bg)}body.ed-on .tip::after{border-top-color:var(--ink)}
 body.ed-on :is(button,input,select,[tabindex]):focus-visible{outline-color:var(--y)}
 @media(max-width:760px){body.ed-on .sum{padding:2px 14px}body.ed-on .sum b{font-size:22px}}
+
+/* header actions as clear buttons */
+body.ed-on .crumb{align-items:center;grid-template-columns:minmax(120px,.6fr) minmax(0,1fr) auto}
+@media(max-width:1180px) and (min-width:901px){body.ed-on .crumb{grid-template-columns:minmax(0,1fr) auto}body.ed-on .crumb h1{grid-column:1;grid-row:1}body.ed-on .crumb .rinfo{grid-column:1;grid-row:2}body.ed-on .crumb .sync{grid-column:1;grid-row:3}body.ed-on .crumb .acts{grid-column:2;grid-row:1/span 3}}
+body.ed-on .crumb h1{font-size:14px;color:var(--mute)}
+body.ed-on .crumb .rinfo{font-size:14px;color:var(--mute)}
+body.ed-on .crumb .sync{font-size:14px}
+body.ed-on .crumb .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;align-self:center}
+body.ed-on .crumb .acts:has(#dlb1:not([hidden]))::before{content:none}
+body.ed-on .crumb #dlb1:not([hidden])::after,body.ed-on .crumb #dlb:not([hidden])::after{content:none}
+body.ed-on .crumb .acts .fbtn,body.ed-on .crumb .acts .fbtn.pri{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font:500 14.5px/1.2 var(--ed-f);white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s,transform .2s}
+body.ed-on .crumb .acts .fbtn[hidden]{display:none}
+body.ed-on .crumb .acts #dlb1::before,body.ed-on .crumb .acts #dlb::before{content:"↓";font-size:16px}
+body.ed-on .crumb .acts #upb::before{content:"↑";font-size:16px}
+body.ed-on .crumb .acts .fbtn:hover:not(:disabled){background:var(--ink);color:var(--bg);border-color:var(--ink);transform:translateY(-1px)}
+body.ed-on .crumb .acts .fbtn.pri{background:var(--ink);color:var(--bg)}
+body.ed-on .crumb .acts .fbtn.pri:hover:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
+body.ed-on .crumb .acts .fbtn:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+body.ed-on .crumb .acts .fbtn:disabled{opacity:.55;cursor:progress}
+@media(max-width:900px){body.ed-on .crumb{grid-template-columns:minmax(0,1fr)}body.ed-on .crumb h1,body.ed-on .crumb .rinfo,body.ed-on .crumb .sync,body.ed-on .crumb .acts{grid-column:1;grid-row:auto}body.ed-on .crumb .acts{justify-content:flex-start;margin-top:6px}}
+@media(max-width:520px){body.ed-on .crumb .acts .fbtn{flex:1 1 100%;justify-content:center}}
 </style>
 </head>
 <body>
