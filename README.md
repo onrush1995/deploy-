@@ -35,5 +35,11 @@ When `firebase-config.js` holds real settings, the page loads Firebase, asks sta
 5. **Authentication → Settings → Authorized domains → Add domain**: `onrush1995.github.io`
 6. **Project settings (gear) → Your apps → Web (`</>`)** → register an app → copy the `firebaseConfig` values into [`firebase-config.js`](firebase-config.js) and commit.
 
+## Code
+- `index.html`: the whole app (board, PDF reader, auto-assign, PDF reports); no build step
+- `src/clock-pms-parser.js`: the Clock PMS+ report reader on its own (same code as in `index.html`)
+- `tests/parser-test.js`: checks the reader against a report PDF: `npm install`, then `npm run test-parser -- path/to/report.pdf`
+- `firebase-config.js`, `firestore.rules`: optional shared storage (see above)
+
 ## Privacy
 Guest names from the uploaded report are stored only in the browser that loaded it (or, later, in your own Firebase project, readable only by the accounts listed in `firestore.rules`). Use a staff computer, not a public one. The website itself contains no guest data. Do not commit report PDFs to this repository.
