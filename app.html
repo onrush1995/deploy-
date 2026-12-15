@@ -159,6 +159,89 @@ th button{transition:color .15s}th button:hover{color:var(--ink)}
 @keyframes dlglow{0%{transform:scale(1);opacity:0}14.75%{transform:scale(1);opacity:0}21.31%{transform:scale(1.13);opacity:0.5}60.66%{transform:scale(1.13);opacity:0.42}78.69%{transform:scale(1.08);opacity:0}100%{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.dlfx,.dlfx *{animation:none!important;transition:none!important}}
 </style>
+
+<style>
+/* Dashboard: black editorial page after the reference (huge white type, red full stop, small grey notes, thin rules, yellow arrows) */
+body.dash-on{background:#000}
+body.dash-on .page{background:#000;color:#fff;--ed-f:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif;padding-top:0}
+body.dash-on .crumb{background:#000;border-bottom:1px solid #1c1c1c;color:#8c8c8c;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 32px;align-items:start;padding:22px max(2vw,12px) 20px;font-family:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif}
+body.dash-on .crumb h1{grid-column:1;grid-row:1/span 2;font-size:13px;font-weight:400;color:#8c8c8c;margin:0;letter-spacing:0}
+body.dash-on .crumb .rinfo{grid-column:2;grid-row:1;margin:0;font-size:13px;color:#8c8c8c}
+body.dash-on .crumb .sync{grid-column:2;grid-row:2;font-size:13px;color:#fff}
+body.dash-on .crumb .acts{grid-column:3;grid-row:1/span 2;display:block;margin:0;font-size:13px;line-height:1.55;color:#8c8c8c}
+body.dash-on .crumb .acts:has(#dlb1:not([hidden]))::before{content:"Print the "}
+body.dash-on .crumb .fbtn{all:unset;cursor:pointer;color:#fff;font-size:13px;display:inline;border-bottom:1px solid transparent;transition:border-color .2s,color .2s}
+body.dash-on .crumb .fbtn:hover:not(:disabled){border-bottom-color:#fff;transform:none;box-shadow:none}
+body.dash-on .crumb .fbtn:focus-visible{outline:2px solid #f5d90a;outline-offset:2px}
+body.dash-on .crumb .fbtn:disabled{color:#8c8c8c}
+body.dash-on .crumb #dlb1:not([hidden])::after{content:",\00a0";color:#8c8c8c}
+body.dash-on .crumb #dlb:not([hidden])::after{content:"\00a0— or\00a0";color:#8c8c8c}
+body.dash-on .hol{background:#000;color:#e5352a;border-color:#1c1c1c}
+#v-dash .dash{display:block}
+.ed{font-family:var(--ed-f);color:#fff;padding:clamp(40px,9vh,110px) 0 40px}
+.ed b{font-weight:600}
+.ed-h1{margin:0;font-size:clamp(56px,11.5vw,176px);font-weight:700;line-height:.98;letter-spacing:-.045em;color:#fff}
+.ed-h1 i{font-style:normal;color:#e5352a}
+.ed-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px;margin-top:clamp(40px,7vh,72px);padding-top:clamp(36px,5vh,56px);border-top:1px solid #1c1c1c}
+.ed-lead{margin:0;font-size:clamp(22px,2.4vw,30px);line-height:1.25;font-weight:400;letter-spacing:-.01em;max-width:18em}
+.ed-note{margin:0;font-size:14px;line-height:1.65;color:#8c8c8c;max-width:36em}
+.ed-note b{color:#fff;font-weight:500}
+.ed-sec{margin:clamp(56px,10vh,110px) 0 22px;font-size:17px;color:#fff}
+.ed-sec i{font-style:normal;color:#f5d90a;display:inline-block;margin-left:4px;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.ed-sec:hover i{transform:translateY(3px)}
+.ed .dk.ed-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid #1c1c1c}
+.ed .dk.ed-figs>div{border:0;border-bottom:1px solid #1c1c1c;min-height:0;display:grid;align-content:start;gap:6px;padding:22px 20px 26px 0;border-bottom:1px solid #1c1c1c;background:none!important;border-radius:0;box-shadow:none!important;transform:none!important;transition:none}
+.ed .dk.ed-figs span{font-size:13px;color:#8c8c8c}
+.ed .dk.ed-figs b{font-size:clamp(44px,5vw,72px);font-weight:600;letter-spacing:-.04em;line-height:1;color:#fff!important}
+.ed .dk.ed-figs small{font-size:13px;color:#8c8c8c}
+.ed-figs>div:nth-child(2) b{color:#fff}
+.ed-figs>div:nth-child(2) b::after{content:".";color:#e5352a}
+.ed-prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 36px;align-items:center}
+.ed-pct{display:flex;align-items:baseline}.ed-pct b{font-size:clamp(64px,8vw,120px);font-weight:700;letter-spacing:-.05em;line-height:1}.ed-pct span{font-size:24px;color:#8c8c8c;margin-left:4px}
+.ed .sbar.ed-line{height:8px;border-radius:0;gap:2px;background:#161616}
+.ed .sbar i{border-radius:0}
+.ed-key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;font-size:13px;color:#8c8c8c}
+.ed-key span{display:inline-flex;align-items:center;gap:8px}.ed-key i{width:10px;height:10px;display:inline-block}.ed-key b{color:#fff;font-weight:500}
+.ed-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.ed-two section{min-width:0}
+.ed-rows{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid #1c1c1c}
+.ed-rows li{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;grid-template-areas:"n bar v" "w bar v";align-items:center;gap:2px 20px;padding:14px 0;border-bottom:1px solid #1c1c1c;transition:background-color .2s}
+.ed-rows li:hover{background:#0c0c0c}
+.ed-n{grid-area:n;font-size:19px;color:#fff}
+.ed-w{grid-area:w;font-size:13px;color:#8c8c8c}.ed-w em{font-style:normal;color:#e5352a}
+.ed-bar{grid-area:bar}
+.ed .track{display:flex;gap:2px;height:6px;border-radius:0;overflow:hidden}
+.ed .track i{border-radius:0}
+.ed .track.ed-bg{background:#262626}
+.ed-rows b{grid-area:v;text-align:right;font-size:26px;font-weight:600;letter-spacing:-.03em}
+.ed-rows b small{font-size:14px;color:#8c8c8c;font-weight:400;letter-spacing:0}
+.ed .piew{margin-top:18px;gap:20px 36px}
+.ed .pie path{stroke:#000;stroke-width:2.5}
+.ed .pleg li{color:#fff;border-radius:0;border-bottom:1px solid #1c1c1c;padding:9px 4px}
+.ed .pleg li:hover{background:#0c0c0c}
+.ed .pleg i{border-radius:0}.ed .pleg small{color:#8c8c8c}
+.ed-pri{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid #1c1c1c}
+.ed-pri button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid #1c1c1c;transition:background-color .2s,padding .25s cubic-bezier(.2,.7,.2,1)}
+.ed-pri button:hover{background:#0c0c0c;padding-left:8px}
+.ed-pri button:focus-visible{outline:2px solid #f5d90a;outline-offset:-2px}
+.ed-pri b{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.ed-pri span{font-size:15px;line-height:1.4;color:#fff}
+.ed-pri small{display:block;margin-top:3px;font-size:13px;color:#8c8c8c}
+.ed-empty{margin:16px 0 0;font-size:14px;color:#8c8c8c}
+body.dash-on .empty{color:#8c8c8c;font-family:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif}
+@keyframes edup{from{opacity:0;transform:translateY(24px)}}
+.enter .ed>*{animation:edup .8s cubic-bezier(.2,.7,.2,1) both}
+.enter .ed>*:nth-child(2){animation-delay:.12s}.enter .ed>*:nth-child(3){animation-delay:.2s}.enter .ed>*:nth-child(n+4){animation-delay:.28s}
+.enter .ed .sbar,.enter .ed .track{transform-origin:left center;animation:grow 1s cubic-bezier(.2,.7,.2,1) .35s both}
+@media(max-width:900px){
+ body.dash-on .crumb{grid-template-columns:minmax(0,1fr);gap:8px}
+ body.dash-on .crumb h1,body.dash-on .crumb .rinfo,body.dash-on .crumb .sync,body.dash-on .crumb .acts{grid-column:1;grid-row:auto}
+ .ed-intro,.ed-two{grid-template-columns:minmax(0,1fr)}
+ .ed .dk.ed-figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){.ed-prog{grid-template-columns:minmax(0,1fr)}.ed-rows li{grid-template-columns:minmax(0,1fr) 48px;grid-template-areas:"n v" "w v" "bar bar";row-gap:6px}}
+@media (prefers-reduced-motion:reduce){.enter .ed>*,.enter .ed .sbar,.enter .ed .track{animation:none}}
+</style>
 </head>
 <body>
 
@@ -492,17 +575,36 @@ function drawDash(){
  const pie=(()=>{const tot=occ.reduce((s,x)=>s+x[2],0)||1,c0=90,rr=86;let a=-Math.PI/2;return occ.map(([o,c,n])=>{const a2=a+n/tot*2*Math.PI,p=(t)=>(c0+rr*Math.cos(t)).toFixed(2)+' '+(c0+rr*Math.sin(t)).toFixed(2);
   const d=n===tot?`M${c0-rr} ${c0}a${rr} ${rr} 0 1 0 ${2*rr} 0a${rr} ${rr} 0 1 0 ${-2*rr} 0Z`:`M${c0} ${c0}L${p(a)}A${rr} ${rr} 0 ${a2-a>Math.PI?1:0} 1 ${p(a2)}Z`;a=a2;return `<path d="${d}" fill="${c}" data-tip="${esc(o)}: ${n}"/>`}).join('')})();
  const pri=tc.filter(r=>!['Done','Inspected'].includes(stOf(r))&&(r.da!=null&&r.ea!=null||r.instr||r.detail)).sort((a,b)=>((b.da!=null&&b.ea!=null)-(a.da!=null&&a.ea!=null))||a.room-b.room);
+ const left=tc.length-done,dep=R.filter(r=>r.da!=null).length,occT=R.filter(r=>r.ia!=null||r.ea!=null).length,arr=R.filter(r=>r.ea!=null).length,gst=R.reduce((s,r)=>s+(r.ea||0)+(r.ec||0),0),dirtyN=R.filter(r=>cur(r)==='Dirty').length;
+ const longD=new Date(REPORT_DATE+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ const big=left?`${left} room${left>1?'s':''}<br>to clean<i>.</i>`:`All rooms<br>are clean<i>.</i>`;
+ const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+ const lead=`${esc(longD)}. ${turnR.length?`${pl(turnR.length,'turnover')} first, then the other ${pl(dep-turnR.length,'departure')}`:pl(dep,'departure')}${lin?` and ${pl(lin,'linen change')}`:''}.${HOLIDAY?` ${esc(HOLIDAY)}: stayovers are not cleaned.`:''}`;
+ const note=`${R.length} rooms in the report, <b>${occT} occupied tonight</b>. ${pl(arr,'arrival')} expected with ${pl(gst,'guest')}. <b>${pl(dirtyN,'room')} dirty now.</b> ${done} done, ${ip} in progress, ${todo} not started; ${una?`<b>${pl(una,'room')} on floors with nobody yet.</b>`:'every floor has a housekeeper.'}`;
+ const E={dep:'#fff',lin:'#8c8c8c',dirty:'#e5352a',done:'#fff',ip:'#e5352a',todo:'#262626'};
+ const flR=fl.map(x=>{const d=x.need.filter(r=>r.da!=null).length,l=x.need.filter(r=>act(r)==='Stayover with linen change').length,k=x.need.length-d-l,who=flHK(x.f).map(hkName).join(' + ');
+  return `<li><span class="ed-n">Floor ${x.f}</span><span class="ed-w">${who?esc(who):'<em>Nobody yet</em>'}</span><span class="ed-bar"><span class="track" style="width:${x.need.length/mx*100}%" role="img" aria-label="Floor ${x.f}: ${d} departures, ${l} linen changes, ${k} dirty">${seg(d,x.need.length||1,E.dep,'Departures')}${seg(l,x.need.length||1,E.lin,'Linen changes')}${seg(k,x.need.length||1,E.dirty,'Dirty rooms')}</span></span><b>${x.need.length}</b></li>`}).join('');
+ const hkR=ppl.map(({h,rs,fls,dn,p})=>`<li><span class="ed-n">${esc(h.name)}</span><span class="ed-w">${fls.length?'Floor'+(fls.length>1?'s ':' ')+fls.join(', '):'No floor yet'}${fls.some(f=>flHK(f).length>1)?' (shared)':''}</span><span class="ed-bar"><span class="track ed-bg" style="width:${rs.length/pmx*100}%" role="img" aria-label="${esc(h.name)}: ${dn} done, ${p} in progress of ${rs.length}">${seg(dn,rs.length||1,E.done,'Done')}${seg(p,rs.length||1,E.ip,'In progress')}</span></span><b>${dn}<small>/${rs.length}</small></b></li>`).join('');
+ const EO={'Departure':'#ffffff','Departure + Arrival':'#e5352a','Stayover':'#5c5c5c','Arrival':'#a6a6a6','Vacant':'#2a2a2a'};
+ const pieE=pie.replace(/fill="([^"]+)" data-tip="([^:"]+):/g,(m,c,o)=>`fill="${EO[o.replace(/&amp;/g,'&')]||c}" data-tip="${o}:`);
  $('dash').innerHTML=`
- <div class="dk">${kp.map(([v,l,s])=>`<div><span>${l}</span><b>${v}</b>${s?`<small>${esc(s)}</small>`:''}</div>`).join('')}</div>
- <div class="card"><h2>Cleaning progress <small>${done} of ${tc.length} rooms done · ${fd(REPORT_DATE)}${HOLIDAY?' · '+esc(HOLIDAY):''}</small></h2>
-  <div class="sbar big" role="img" aria-label="${done} done, ${ip} in progress, ${todo} not started">${seg(done,tc.length||1,C.done,'Done')}${seg(ip,tc.length||1,C.ip,'In progress')}${seg(todo,tc.length||1,'var(--line)','Not started')}</div>
-  <div class="lg2"><span><i style="background:${C.done}"></i>Done or inspected <b>${done}</b></span><span><i style="background:${C.ip}"></i>In progress <b>${ip}</b></span><span><i style="background:var(--line)"></i>Not started <b>${todo}</b></span></div></div>
- <div class="dgrid">
-  <div class="card"><h2>Work by floor <small>rooms to clean</small></h2><div class="lg2"><span><i style="background:${C.dep}"></i>Departure</span><span><i style="background:${C.lin}"></i>Linen change</span><span><i style="background:${C.dirty}"></i>Dirty room</span></div><div class="brow">${floorRows}</div></div>
-  <div class="card"><h2>Housekeeper progress <small>done / rooms on their floors</small></h2><div class="lg2"><span><i style="background:${C.done}"></i>Done</span><span><i style="background:${C.ip}"></i>In progress</span><span><i style="background:var(--head);border:1px solid var(--line)"></i>Not started</span></div><div class="brow">${pplRows}</div></div>
-  <div class="card"><h2>Rooms today <small>${R.length} rooms</small></h2><div class="piew"><svg class="pie" viewBox="0 0 180 180" role="img" aria-label="Rooms today: ${occ.map(x=>esc(x[0])+' '+x[2]).join(', ')}"><g>${pie}</g></svg><ul class="pleg">${occ.map(([o,c,n],i)=>`<li data-i="${i}"><i style="background:${c}"></i><span>${esc(o)}</span><b>${n}</b><small>${Math.round(n/(R.length||1)*100)}%</small></li>`).join('')}</ul></div></div>
-  <div class="card"><h2>Priority rooms <small>${pri.length} open</small></h2>${pri.length?`<ul class="plist">${pri.slice(0,10).map(r=>`<li><button type="button" data-r="${r.room}"><b>${r.room}</b><span>${r.da!=null&&r.ea!=null?'Turnover: clean first':esc(act(r))}${r.instr?' · '+esc(r.instr):''}${r.detail?' · '+esc(r.detail):''}</span><span class="sub">${esc(asg(r)?.who||'Floor not assigned')} · ${esc(stOf(r))}</span></button></li>`).join('')}</ul>${pri.length>10?`<p class="sub" style="margin:0">and ${pri.length-10} more in the Housekeeping report</p>`:''}`:'<p class="sub" style="margin:0">Nothing urgent open.</p>'}</div>
- </div>`;
+ <article class="ed">
+  <h2 class="ed-h1">${big}</h2>
+  <div class="ed-intro"><p class="ed-lead">${lead}</p><p class="ed-note">${note}</p></div>
+  <p class="ed-sec">Today in numbers <i>↓</i></p>
+  <div class="dk ed-figs">${kp.map(([v,l,s])=>`<div><span>${l}</span><b>${v}</b>${s?`<small>${esc(s)}</small>`:''}</div>`).join('')}</div>
+  <p class="ed-sec">Cleaning progress <i>↓</i></p>
+  <div class="ed-prog"><div class="ed-pct"><b>${pct(done)}</b><span>%</span></div><div><div class="sbar ed-line" role="img" aria-label="${done} done, ${ip} in progress, ${todo} not started">${seg(done,tc.length||1,E.done,'Done')}${seg(ip,tc.length||1,E.ip,'In progress')}${seg(todo,tc.length||1,E.todo,'Not started')}</div>
+   <p class="ed-key"><span><i style="background:${E.done}"></i>Done or inspected <b>${done}</b></span><span><i style="background:${E.ip}"></i>In progress <b>${ip}</b></span><span><i style="background:#3a3a3a"></i>Not started <b>${todo}</b></span></p></div></div>
+  <div class="ed-two">
+   <section><p class="ed-sec">Work by floor <i>↓</i></p><p class="ed-key"><span><i style="background:${E.dep}"></i>Departure</span><span><i style="background:${E.lin}"></i>Linen change</span><span><i style="background:${E.dirty}"></i>Dirty room</span></p><ul class="ed-rows">${flR}</ul></section>
+   <section><p class="ed-sec">Housekeepers <i>↓</i></p><p class="ed-key"><span><i style="background:${E.done}"></i>Done</span><span><i style="background:${E.ip}"></i>In progress</span><span><i style="background:#262626"></i>Not started</span></p>${hkR?`<ul class="ed-rows">${hkR}</ul>`:'<p class="ed-empty">Add housekeepers in the Housekeepers tab.</p>'}</section>
+  </div>
+  <div class="ed-two">
+   <section><p class="ed-sec">Rooms today <i>↓</i></p><div class="piew"><svg class="pie" viewBox="0 0 180 180" role="img" aria-label="Rooms today: ${occ.map(x=>esc(x[0])+' '+x[2]).join(', ')}"><g>${pieE}</g></svg><ul class="pleg">${occ.map(([o,c,n],i)=>`<li data-i="${i}"><i style="background:${EO[o]||c}"></i><span>${esc(o)}</span><b>${n}</b><small>${Math.round(n/(R.length||1)*100)}%</small></li>`).join('')}</ul></div></section>
+   <section><p class="ed-sec">Priority rooms <i>↓</i></p>${pri.length?`<ul class="ed-pri">${pri.slice(0,8).map(r=>`<li><button type="button" data-r="${r.room}"><b>${r.room}</b><span>${r.da!=null&&r.ea!=null?'Turnover: clean first':esc(act(r))}${r.instr?' · '+esc(r.instr):''}${r.detail?' · '+esc(r.detail):''}<small>${esc(asg(r)?.who||'Floor not assigned')} · ${esc(stOf(r))}</small></span></button></li>`).join('')}</ul>${pri.length>8?`<p class="ed-empty">and ${pri.length-8} more in the Housekeeping report</p>`:''}`:'<p class="ed-empty">Nothing urgent open.</p>'}</section>
+  </div>
+ </article>`;
 }
 function drawStaff(){
  const fl=floorList(),dis=live()&&HK.length?'':'disabled';
@@ -529,6 +631,7 @@ function draw(){
  $('sums').innerHTML=SUMS.map(s=>`<button type="button" class="sum${S.sum===s.k?' on':''}" data-s="${s.k}" aria-pressed="${S.sum===s.k}"><b>${R.filter(s.t).length}</b><span>${s.l}</span></button>`).join('');
  const rs=rows();
  if(S.tab==='dash')drawDash();else if(S.tab==='report')drawReport(rs);else if(S.tab==='monitor')drawMonitor(rs);else drawStaff();
+ document.body.classList.toggle('dash-on',S.tab==='dash');
  if(ANIM&&(R.length||S.tab==='staff')&&window.hkEnter){ANIM=false;hkEnter($('v-'+S.tab))}
  $('bulk').classList.remove('on');$('bn').textContent=`${sel.size} selected`;
  if(openRoom)drawDrawer();
