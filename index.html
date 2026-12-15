@@ -630,32 +630,41 @@ async function makeReportPdf(){
  // ---- sheets
  big2='Housekeeper task sheet';
  const sheets=HK.filter(h=>R.some(r=>ownerOf(r)===h.id)).map(h=>({name:h.name,all:R.filter(r=>ownerOf(r)===h.id).sort((a,b)=>a.room-b.room)}));
- const noFl=R.filter(r=>!ownerOf(r)).sort((a,b)=>a.room-b.room);if(noFl.length)sheets.push({name:'Floors without a housekeeper',all:noFl});
- for(const h of sheets){doc.addPage();band(false);h.rooms=h.all.filter(r=>needs(r));
-  const fl=[...new Set(h.all.map(r=>r.floor))];
+ const noFl=R.filter(r=>!ownerOf(r));[...new Set(noFl.map(r=>r.floor))].sort((a,b)=>a-b).forEach(f=>sheets.push({name:`Floor ${f}: no housekeeper`,all:noFl.filter(r=>r.floor===f).sort((a,b)=>a.room-b.room)}));
+ const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+ const drawSheet=(h,sc)=>{doc.addPage();band(false);h.rooms=h.all.filter(r=>needs(r));
+  const fl=[...new Set(h.all.map(r=>r.floor))],one=sc<.66,sep=sc<.8?'  ·  ':'\n';
   doc.setFont('helvetica','bold');doc.setFontSize(h.name.length>20?16:22);doc.setTextColor(...INK);doc.text(h.name,L,31);
   doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(`${h.all.length} rooms · ${h.rooms.length} to clean`,W-L,31,{align:'right'});
-  const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   doc.setFontSize(9.5);doc.setTextColor(...MUTE);doc.text(`Floor${fl.length>1?'s':''} ${fl.join(' and ')}  ·  ${pl(cnt(h.rooms,'Departure'),'departure')}  ·  ${pl(cnt(h.rooms,'Linen change'),'linen change')}  ·  ${pl(cnt(h.rooms,'Dirty room'),'dirty room')}`,L,37);
   doc.text('Start ______  Finish ______',W-L,37,{align:'right'});doc.setFillColor(...GREEN);doc.rect(L,40,CW,.6,'F');
   const body=h.all.map(r=>{const g=[];if(r.da!=null)g.push(pp(r.da,r.dc).replace(' + 0','').replace(' + ','+')+' departing');if(r.ia!=null)g.push(pp(r.ia,r.ic).replace(' + 0','').replace(' + ','+')+' in house');if(r.ea!=null)g.push(pp(r.ea,r.ec).replace(' + 0','').replace(' + ','+')+' arriving');
    const n=[];if(turn(r))n.push('Turnover: clean first');if(r.instr)n.push(r.instr);if(r.detail)n.push(r.detail);if(r.note)n.push(r.note);if(r.ia!=null&&r.night)n.push(`Night ${r.night} of ${r.tot}`);
-   return ['',`${r.room}\n${r.type.replace(/^Green /,'')}`,taskOf(r),g.join('\n'),n.join('\n'),'','']});
-  doc.autoTable({...tblBase,startY:45,head:[['DONE','ROOM','TASK','GUESTS','NOTES','TIME','INITIALS']],body,
-   bodyStyles:{lineWidth:{bottom:.2},lineColor:LINE,minCellHeight:11},
-   columnStyles:{0:{cellWidth:12},1:{cellWidth:24},2:{cellWidth:26,fontStyle:'bold'},3:{cellWidth:27},5:{cellWidth:16},6:{cellWidth:20}},
-   didParseCell:d=>{if(d.section!=='body')return;const r=h.all[d.row.index];
+   return ['',one?`${r.room} ${r.type.replace(/^Green /,'')}`:`${r.room}\n${r.type.replace(/^Green /,'')}`,taskOf(r),g.join(sep),n.join(sep),'','']});
+  const fs=Math.max(5.3,8.6*sc),pad=Math.max(.3,2*sc);
+  doc.autoTable({...tblBase,startY:44,margin:{...tblBase.margin,bottom:38},rowPageBreak:'avoid',head:[['DONE','ROOM','TASK','GUESTS','NOTES','TIME','INITIALS']],body,
+   styles:{...tblBase.styles,fontSize:fs,cellPadding:{top:pad,bottom:pad,left:1.6,right:1.6}},
+   bodyStyles:{lineWidth:{bottom:.2},lineColor:LINE,minCellHeight:Math.max(3.7,11*sc)},
+   columnStyles:{0:{cellWidth:12},1:{cellWidth:one?30:24},2:{cellWidth:26,fontStyle:'bold'},3:{cellWidth:one?30:27},5:{cellWidth:16},6:{cellWidth:20}},
+   didParseCell:d=>{if(d.section!=='body')return;const r=h.all[d.row.index];if(!r)return;
     if(!needs(r)&&d.column.index!==2)d.cell.styles.textColor=[95,107,122];
     if(d.column.index===2){const c=TCOL[taskOf(r)]||TCOL.Stayover;d.cell.styles.fillColor=c[0];d.cell.styles.textColor=c[1]}
-    if(d.column.index===1){d.cell.styles.fontSize=8}
     if(d.column.index===4&&turn(r)){d.cell.styles.textColor=[138,60,12]}},
    didDrawCell:d=>{if(d.section!=='body')return;
-    if(d.column.index===0){doc.setDrawColor(...INK);doc.setLineWidth(.35);const s=4.6;doc.rect(d.cell.x+(d.cell.width-s)/2,d.cell.y+(d.cell.height-s)/2,s,s)}
-    if(d.column.index===1){const r=h.all[d.row.index];doc.setFillColor(255,255,255);doc.rect(d.cell.x+.3,d.cell.y+.3,d.cell.width-.6,d.cell.height-.6,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...INK);doc.text(String(r.room),d.cell.x+1.6,d.cell.y+5.4);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...MUTE);doc.text(doc.splitTextToSize(r.type.replace(/^Green /,''),d.cell.width-3),d.cell.x+1.6,d.cell.y+8.6)}
+    if(d.column.index===0){doc.setDrawColor(...INK);doc.setLineWidth(.35);const s=Math.max(3,4.6*Math.min(1,sc*1.15));doc.rect(d.cell.x+(d.cell.width-s)/2,d.cell.y+(d.cell.height-s)/2,s,s)}
+    if(d.column.index===1){const r=h.all[d.row.index];if(!r)return;const tp=r.type.replace(/^Green /,'');doc.setFillColor(255,255,255);doc.rect(d.cell.x+.3,d.cell.y+.3,d.cell.width-.6,d.cell.height-.6,'F');
+     if(one){const nf=Math.max(7,12*sc*1.25),yb=d.cell.y+d.cell.height/2+nf*0.13;doc.setFont('helvetica','bold');doc.setFontSize(nf);doc.setTextColor(...INK);doc.text(String(r.room),d.cell.x+1.6,yb);const w=doc.getTextWidth(String(r.room));doc.setFont('helvetica','normal');doc.setFontSize(Math.max(5,6.6*sc*1.2));doc.setTextColor(...MUTE);doc.text(doc.splitTextToSize(tp,d.cell.width-w-4)[0]||'',d.cell.x+2.8+w,yb)}
+     else{doc.setFont('helvetica','bold');doc.setFontSize(12*Math.max(.8,sc));doc.setTextColor(...INK);doc.text(String(r.room),d.cell.x+1.6,d.cell.y+5.4*Math.max(.8,sc));doc.setFont('helvetica','normal');doc.setFontSize(7*Math.max(.85,sc));doc.setTextColor(...MUTE);doc.text(doc.splitTextToSize(tp,d.cell.width-3),d.cell.x+1.6,d.cell.y+8.6*Math.max(.8,sc))}}
     if(d.column.index>=5){doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(d.cell.x,d.cell.y,d.cell.x,d.cell.y+d.cell.height)}}});
-  let yy=doc.lastAutoTable.finalY+8;if(yy>262){doc.addPage();band(false);yy=26}
+  const yy=doc.lastAutoTable.finalY+6;
   doc.setFontSize(7.8);doc.setTextColor(...MUTE);doc.text('Report maintenance issues, lost property and minibar use to the supervisor before the end of the shift.',L,yy);
-  const tw=(CW-16)/3;['Housekeeper signature','Supervisor inspection','Rooms released to reception at'].forEach((s,i)=>{const x=L+i*(tw+8);doc.setFontSize(8);doc.text(s,x,yy+8);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(x,yy+18,x+tw,yy+18)})}
+  const tw=(CW-16)/3;['Housekeeper signature','Supervisor inspection','Rooms released to reception at'].forEach((s,i)=>{const x=L+i*(tw+8);doc.setFontSize(8);doc.text(s,x,yy+7);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(x,yy+16,x+tw,yy+16)});
+  return yy+16};
+ for(const h of sheets){
+  for(const sc of [1,.9,.8,.72,.64,.57,.5,.45,.4,.36,.33,.3]){const p0=doc.getNumberOfPages();const end=drawSheet(h,sc);
+   if(doc.getNumberOfPages()===p0+1&&end<=281)break;
+   if(sc===.3)break;
+   while(doc.getNumberOfPages()>p0)doc.deletePage(doc.getNumberOfPages())}}
  // footers
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(L,283,W-L,283);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUTE);
   doc.text(`GreenStar Oulu  ·  Housekeeping Assignment Report  ·  ${day}`,L,287.5);doc.text(`Page ${i} of ${n}`,W-L,287.5,{align:'right'})}
