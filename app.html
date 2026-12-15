@@ -31,6 +31,59 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="firebase-config.js"></script>
+
+<style>
+/* motion and hover */
+:root{--ease:cubic-bezier(.2,.7,.2,1);--lift:0 8px 22px light-dark(#1d263317,#0007)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes bup{from{opacity:0;transform:translate(-50%,14px)}}
+section.enter{animation:fade .25s ease}
+.enter .dk>div,.enter .card,.enter .tl,.enter .col,.enter .rep,.enter .staffbar,.enter .floors,.enter .sumrow .sum{animation:up .45s var(--ease) both}
+.enter tbody tr{animation:fade .35s ease both}
+.enter .sbar,.enter .track{transform-origin:left center;animation:grow .8s var(--ease) both}
+.modal:not([hidden]){animation:fade .2s ease}.modal:not([hidden]) .mbox{animation:pop .28s var(--ease)}
+.bulk.on{animation:bup .25s var(--ease)}
+.drawer{transition:transform .32s var(--ease)}
+.drawer.opening .dbody>*{animation:up .4s var(--ease) both}
+.drawer.opening .dbody>*:nth-child(2){animation-delay:.04s}.drawer.opening .dbody>*:nth-child(3){animation-delay:.08s}.drawer.opening .dbody>*:nth-child(4){animation-delay:.12s}.drawer.opening .dbody>*:nth-child(n+5){animation-delay:.16s}
+.fbtn,.sum,.steps button,.bulk .go,.tl,.dk>div,.card,.it,.col,.dh .x,.colh .x,.staffbar button,.mf button,.prop i,.av,.plist li,.plist b,.f select,.f input,.box select,td select.cs{transition:transform .2s var(--ease),box-shadow .2s,background-color .18s,border-color .18s,color .18s,filter .18s}
+.fbtn:hover:not(:disabled),.staffbar button:hover:not(:disabled),.mf button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px light-dark(#1d26331f,#0008);border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.fbtn.pri:hover:not(:disabled){filter:brightness(1.12)}
+.fbtn:active:not(:disabled),.staffbar button:active:not(:disabled),.mf button:active:not(:disabled),.bulk .go:active{transform:scale(.97);box-shadow:none}
+.bulk .go:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.sum:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:var(--lift)}
+.tabs button{transition:color .18s,background-color .18s,border-color .25s}
+.tabs button:hover{color:#fff;background:#ffffff12}
+.tabs button:not([aria-selected=true]):hover{border-bottom-color:#ffffff55}
+.prop:hover i,a:hover>.prop i{transform:rotate(-8deg) scale(1.06)}
+.dk>div:hover{transform:translateY(-3px);box-shadow:var(--lift);border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.dk>div:hover b{color:var(--acc)}
+.card:hover{box-shadow:var(--lift);border-color:light-dark(#cdd5de,#36414d)}
+.sbar i,.track i{transition:opacity .18s,filter .18s;cursor:default}
+.sbar:hover i:not(:hover),.track:hover i:not(:hover){opacity:.45}
+.sbar i:hover,.track i:hover{filter:brightness(1.08)}
+.lg2 span{transition:color .15s}.lg2 span:hover{color:var(--ink)}
+.plist li{border-radius:6px;padding-inline:6px;margin-inline:-6px}
+.plist li:hover{background:var(--head)}.plist li:hover b{color:var(--acc)}
+.tl:hover{transform:translateY(-3px);box-shadow:var(--lift)}
+.tl:active{transform:scale(.97)}
+tr.r td{transition:background-color .15s,box-shadow .2s}
+tr.r td:first-child{box-shadow:inset 0 0 0 var(--acc)}
+tr.r:hover td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+tr.r:hover .rn{color:var(--acc)}
+th button{transition:color .15s}th button:hover{color:var(--ink)}
+.col:hover{box-shadow:var(--lift)}.col:hover .av{transform:scale(1.1)}
+.it:hover{transform:translateX(3px)}
+.steps button:hover:not(:disabled):not([aria-pressed=true]){border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
+.dh .x:hover{background:var(--head);transform:rotate(90deg)}
+.f select:hover,.f input:hover,.box select:hover,td select.cs:hover:not(:disabled){border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.tip{position:fixed;z-index:40;pointer-events:none;background:var(--bar);color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:6px;box-shadow:0 6px 16px #0004;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));animation:fade .12s ease}
+.tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--bar)}
+@media (prefers-reduced-motion:reduce){.tl:hover,.dk>div:hover,.sum:hover,.it:hover,.fbtn:hover{transform:none!important}}
+</style>
 </head>
 <body>
 
@@ -386,6 +439,7 @@ function drawStaff(){
   <div class="colb">${list.sort((a,b)=>a.room-b.room).map(r=>`<button type="button" class="it" data-r="${r.room}"><b>${r.room}</b><span class="sub">${esc(act(r)||r.occ)}</span>${chip(id?(asg(r).status==='In progress'?'In progress':asg(r).status):cur(r))}</button>`).join('')||'<p class="sub" style="padding:8px">Nothing assigned.</p>'}</div></div>`};
  $('cols').innerHTML=HK.map(h=>col(h.id,h.name,R.filter(r=>asg(r)?.hks.includes(h.id)))).join('')+(unf.length?col('','Not assigned',R.filter(r=>needs(r)&&!asg(r))):'');
 }
+var ANIM=true;
 function draw(){
  const T={dash:'Dashboard',report:'Housekeeping report',monitor:'Live monitor',staff:'Housekeepers'};
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));$('ttl').textContent=T[S.tab];
@@ -397,6 +451,7 @@ function draw(){
  $('sums').innerHTML=SUMS.map(s=>`<button type="button" class="sum${S.sum===s.k?' on':''}" data-s="${s.k}" aria-pressed="${S.sum===s.k}"><b>${R.filter(s.t).length}</b><span>${s.l}</span></button>`).join('');
  const rs=rows();
  if(S.tab==='dash')drawDash();else if(S.tab==='report')drawReport(rs);else if(S.tab==='monitor')drawMonitor(rs);else drawStaff();
+ if(ANIM&&(R.length||S.tab==='staff')&&window.hkEnter){ANIM=false;hkEnter($('v-'+S.tab))}
  $('bulk').classList.remove('on');$('bn').textContent=`${sel.size} selected`;
  if(openRoom)drawDrawer();
  save();
@@ -418,7 +473,7 @@ function drawDrawer(){
  <dl class="dl">${f.map(x=>`<div class="${x[2]?'w':''}"><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl></div>`;
 }
 let lastF=null;
-function openD(n){lastF=document.activeElement;openRoom=n;drawDrawer();$('drawer').classList.add('on');$('drawer').setAttribute('aria-hidden','false');$('scrim').classList.add('on');$('dclose').focus()}
+function openD(n){lastF=document.activeElement;openRoom=n;drawDrawer();$('drawer').classList.add('on','opening');clearTimeout(window._dto);window._dto=setTimeout(()=>$('drawer').classList.remove('opening'),700);$('drawer').setAttribute('aria-hidden','false');$('scrim').classList.add('on');$('dclose').focus()}
 function closeD(){openRoom=null;$('drawer').classList.remove('on');$('drawer').setAttribute('aria-hidden','true');$('scrim').classList.remove('on');lastF?.focus?.()}
 const status=(t,ok)=>{$('sync').textContent=t;$('sync').classList.toggle('ok',!!ok)};
 async function setStatus(room,s){if(!db)return;try{await db.doc('assign/'+room).set({room,status:s,at:Date.now()})}catch(e){status('Could not save: '+(e&&e.message||'not allowed'))}}
@@ -426,7 +481,7 @@ async function setFloor(f,hk,hk2,n1){if(!db)return;try{if(!hk&&!hk2)await db.doc
 async function setAsg(room,hk,s){if(!db)return;
  try{if(!hk)await db.doc('assign/'+room).delete();else await db.doc('assign/'+room).set({room,hk,status:s||'To do',at:Date.now()})}catch(e){status('Could not save: '+(e&&e.message||'not allowed'))}}
 const toggle=n=>{sel.has(n)?sel.delete(n):sel.add(n);draw()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;draw()}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;ANIM=true;draw()}));
 $('hd').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){S.dir=S.sort===b.dataset.k?-S.dir:1;S.sort=b.dataset.k;draw()}});
 $('hd').addEventListener('change',e=>{if(e.target.id==='ckall'){rows().forEach(r=>e.target.checked?sel.add(r.room):sel.delete(r.room));draw()}});
 $('tb').addEventListener('click',e=>{if(e.target.closest('input,select'))return;const t=e.target.closest('tr.r');if(t)openD(+t.dataset.r)});
@@ -831,6 +886,30 @@ function stopData(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];db=null;lo
   status('Connecting…');startData(fsAdapter(fdb))});
 })();
 }
+</script>
+
+<script>
+(()=>{
+ const RM=matchMedia('(prefers-reduced-motion: reduce)');
+ window.hkEnter=function(sec){
+  if(!sec||RM.matches)return;
+  sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter');
+  const grp=(sel,step,max)=>sec.querySelectorAll(sel).forEach((el,i)=>{el.style.animationDelay=Math.min(i*step,max)+'ms'});
+  grp('.dk>div',40,400);grp('.card',70,420);grp('.tl',12,500);grp('.col',60,400);grp('tbody tr',14,420);grp('.sbar,.track',50,600);
+  sec.querySelectorAll('.dk b').forEach(b=>{const v=+b.textContent;if(!(v>0))return;const t0=performance.now(),d=700;
+   const f=t=>{if(!b.isConnected)return;const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);b.textContent=p<1?Math.round(v*e):v;if(p<1)requestAnimationFrame(f)};b.textContent=0;requestAnimationFrame(f)});
+  clearTimeout(sec._et);sec._et=setTimeout(()=>{sec.classList.remove('enter');sec.querySelectorAll('[style*="animation-delay"]').forEach(el=>el.style.animationDelay='')},1400);
+ };
+ const tip=document.createElement('div');tip.className='tip';tip.hidden=true;tip.setAttribute('aria-hidden','true');document.body.append(tip);
+ const SEL='.sbar i,.track i';
+ document.addEventListener('pointerover',e=>{const el=e.target.closest?.(SEL);if(!el)return;if(el.title){el.dataset.tip=el.title;el.removeAttribute('title')}if(!el.dataset.tip)return;
+  const bar=el.parentElement,tot=[...bar.children].reduce((s,i)=>s+(+(i.dataset.tip||i.title||'').split(': ').pop()||0),0),n=+el.dataset.tip.split(': ').pop()||0;
+  tip.textContent=el.dataset.tip+(tot&&n?` (${Math.round(n/tot*100)}%)`:'');tip.hidden=false;place(e)});
+ const place=e=>{tip.style.left=Math.max(60,Math.min(innerWidth-60,e.clientX))+'px';tip.style.top=e.clientY+'px'};
+ document.addEventListener('pointermove',e=>{if(!tip.hidden){if(e.target.closest?.(SEL))place(e);else tip.hidden=true}});
+ document.addEventListener('pointerout',e=>{if(e.target.closest?.(SEL)&&!e.relatedTarget?.closest?.(SEL))tip.hidden=true});
+ addEventListener('scroll',()=>{tip.hidden=true},true);
+})();
 </script>
 </body>
 </html>
