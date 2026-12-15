@@ -12,7 +12,7 @@
 /* VOICE: calm, practical back-office tool for a hotel housekeeping team
    IDEA: the morning housekeeping sheet: one PDF in, a ready board and printed floor sheets out
    PICTURE: a miniature of the board's dashboard, drawn in HTML, beside the headline
-   COLOUR and TYPE: slate night band, white work surface, GreenStar green for actions; status colours only where they mean status; Inter
+   COLOUR and TYPE: lavender ground, warm white panels, orange-red for actions and highlights, near black; Inter (see the neo block below)
    LAYOUT: header, hero with picture, four steps, features, cleaning rules, FAQ, footer */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1317);--soft:light-dark(#f3f5f7,#161c22);--card:light-dark(#ffffff,#1a2129);--ink:light-dark(#18222d,#e8edf2);--mute:light-dark(#5d6a79,#97a4b3);--line:light-dark(#e1e6ec,#2a333d);--bar:#1f2b38;--acc:#1f7a5a;--acc2:light-dark(#1f7a5a,#5fcf9f);--dep:#e8833a;--stay:#3b78e7;--arr:#2f9e55;--dirty:#d64535;--prog:#d98b00;--clean:#2f9e55}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -161,7 +161,7 @@ footer a{transition:color .15s}
     <p class="lead">One routine each morning. Nothing to install and no account needed.</p>
     <div class="steps">
       <div class="step"><b>Upload the report</b><p>In Clock PMS+, print the housekeeping report to PDF. On the board press <em>Upload Clock PMS+ report</em> and choose that file.</p></div>
-      <div class="step"><b>Check the totals</b><p>The board reads every room and compares its count with the totals at the end of the report. A green tick means every room was read.</p></div>
+      <div class="step"><b>Check the totals</b><p>The board reads every room and compares its count with the totals at the end of the report. A tick means every room was read.</p></div>
       <div class="step"><b>Give out the floors</b><p>In <em>Housekeepers</em>, give each floor one or two housekeepers, or press <em>Auto-assign floors</em> for an even share.</p></div>
       <div class="step"><b>Print and follow up</b><p>Download the one-page daily report or the floor sheets. During the shift, mark rooms In progress, Done or Inspected and watch the dashboard.</p></div>
     </div>
@@ -332,6 +332,8 @@ summary::after{color:var(--primary);font-weight:800}
 .cta .wrap>*{position:relative;z-index:1}
 footer{border-top:1px solid var(--grey);background:var(--bg)}
 @media(max-width:860px){.hblob{width:520px;right:-180px;top:auto;bottom:-120px;opacity:.95}.hdots{display:none}}
+@media(max-width:600px){.brand i{flex:none}.rgrid{padding:16px;border-radius:24px}th,td{padding:10px 6px}.step,.f{padding:18px 18px 20px}.cta .wrap{border-radius:28px 28px 28px 10px}}
+@media(max-width:380px){.brand{font-size:13.5px}.nav .btn{padding:0 14px;font-size:13.5px}.nav .btn::after{display:none}}
 @media(max-width:600px){.nav{flex-wrap:nowrap;gap:8px}.nav nav{display:none}.nav .btn{margin-left:auto;flex:none}.brand{font-size:14.5px;line-height:1.2}}
 </style>
 
