@@ -6,7 +6,7 @@
 <title>Housekeeping Room Board</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: dense, quiet back-office software for a housekeeping supervisor
    IDEA: the PMS housekeeping report the hotel already prints, made live
@@ -119,10 +119,11 @@ th button{transition:color .15s}th button:hover{color:var(--ink)}
 <div class="app"><div class="abar">
   <div class="prop"><a href="./" title="About this board" style="color:inherit;text-decoration:none;display:contents"><i aria-hidden="true">GS</i></a><div>GreenStar Oulu<small id="hdate">Housekeeping</small></div></div>
   <nav class="tabs" role="tablist" aria-label="Modules">
-    <button role="tab" data-tab="dash" aria-selected="false">Dashboard</button><button role="tab" data-tab="report" aria-selected="true">Housekeeping report</button>
-    <button role="tab" data-tab="monitor" aria-selected="false">Live monitor</button>
-    <button role="tab" data-tab="staff" aria-selected="false">Housekeepers</button>
+    <button role="tab" data-tab="dash" aria-selected="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM13.5 7a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0zM3.5 17a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0zM13.5 15.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z"/></svg><span>Dashboard</span></button><button role="tab" data-tab="report" aria-selected="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h7M9 14.5h7M9 18h4"/></svg><span>Housekeeping report</span></button>
+    <button role="tab" data-tab="monitor" aria-selected="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Live monitor</span></button>
+    <button role="tab" data-tab="staff" aria-selected="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span>Housekeepers</span></button>
   </nav>
+  <div class="side-art" aria-hidden="true"><div class="dm"></div><svg class="blob" viewBox="0 0 410 380" aria-hidden="true"><defs><mask id="sidecut"><rect width="410" height="380" fill="#fff"/><circle cx="268" cy="150" r="58" fill="#000"/></mask></defs><g fill="#FF2B0A" mask="url(#sidecut)"><path d="M318 46c58 30 92 98 86 166-6 70-52 120-112 148-62 29-128 34-184 4C52 334 8 270 6 200 4 128 46 62 108 30 170-2 258 15 318 46Z"/></g></svg></div>
 </div></div>
 <div class="crumb"><h1 id="ttl">Housekeeping report</h1><span class="rinfo" id="rinfo"></span><span class="sync" id="sync">Connecting…</span><div class="acts"><button type="button" class="fbtn" id="dlb1" hidden>Daily report (1 page)</button><button type="button" class="fbtn" id="dlb" hidden>Full report with task sheets</button><button type="button" class="fbtn pri" id="upb">Upload Clock PMS+ report</button><button type="button" class="fbtn" id="signin" hidden>Sign in with Google</button><button type="button" class="fbtn" id="signout" hidden>Sign out</button><input type="file" id="upf" accept="application/pdf,.pdf" hidden></div></div>
 <div class="hol" id="hol" hidden></div>
@@ -289,6 +290,209 @@ tfoot td{background:var(--head);font-weight:700;border-bottom:0;font-variant-num
 .dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:0}
 .dl div{display:grid}.dl dt{font-size:11.5px;color:var(--mute)}.dl dd{margin:0;font-weight:500}.dl .w{grid-column:1/-1}
 </style>
+<style id="neo">
+/* NEO: experimental neo-brutalism with organic geometry.
+   Five colours: orange-red #FF2B0A, lavender #E8E7F4, warm white #F7F6F4, near black #111111, grey #AAA9B1.
+   Status keeps its meaning with fill and line: orange = still to do (solid = dirty, dashed = in progress), black = finished (outline = clean, solid = inspected). */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
+--primary:#FF2B0A;--grey:#AAA9B1;--bg:#E8E7F4;--card:#F7F6F4;--ink:#111111;--mute:rgb(17 17 17/.64);--line:rgb(170 169 177/.55);--head:rgb(170 169 177/.16);--hover:rgb(17 17 17/.045);
+--bar:#111111;--acc:#FF2B0A;--accT:rgb(255 43 10/.12);--y:#FF2B0A;
+--dirty:#FF2B0A;--dirtyT:rgb(255 43 10/.14);--prog:#FF2B0A;--progT:rgb(255 43 10/.06);--clean:#111111;--cleanT:rgb(17 17 17/.06);--insp:#111111;--inspT:rgb(17 17 17/.09);
+--dep:#111111;--stay:#AAA9B1;--arr:rgb(255 43 10/.4);
+--lift:0 10px 24px rgb(17 17 17/.08);--rx:32px;--rl:28px;--rm:22px;--side:232px}
+body{background:var(--bg);color:var(--ink);font:500 14.5px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;padding:14px 14px 0 calc(var(--side) + 28px);-webkit-font-smoothing:antialiased}
+:is(button,input,select,[tabindex]):focus-visible{outline:2.5px solid var(--ink);outline-offset:3px}
+
+/* sidebar */
+.app{position:fixed;z-index:12;left:14px;top:14px;bottom:14px;width:var(--side);background:var(--card);color:var(--ink);border:1px solid var(--grey);border-radius:var(--rx);overflow:hidden;display:flex;flex-direction:column}
+.abar{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:22px;padding:22px 14px 14px;min-height:0;flex:1}
+.prop{padding:0 8px;font-size:16px;font-weight:800;letter-spacing:-.02em;gap:12px}
+.prop i{width:42px;height:42px;border-radius:50% 50% 50% 14px;background:var(--primary);color:var(--ink);font-size:14px;font-weight:900;letter-spacing:-.04em}
+.prop small{color:var(--mute);font-weight:600;font-size:12.5px;letter-spacing:0}
+.tabs{flex-direction:column;gap:4px;margin:0;overflow:visible}
+.tabs button{height:50px;padding:0 18px;border:0;border-radius:999px;color:var(--ink);font-weight:600;font-size:15px;gap:14px;transition:background .2s}
+.tabs button svg{flex:none;transition:transform .25s var(--ease)}
+.tabs button:hover{background:var(--hover);color:var(--ink)}.tabs button:hover svg{transform:rotate(-8deg)}
+.tabs button:not([aria-selected=true]):hover{border-bottom-color:transparent}
+.tabs button[aria-selected=true]{background:var(--primary);color:var(--ink);font-weight:700;border:0}
+.tabs button:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+.side-art{margin-top:auto;position:relative;height:170px;pointer-events:none}
+.side-art svg{position:absolute;width:250px;left:-74px;bottom:-34px}
+.side-art .dm{position:absolute;right:6px;top:6px;width:110px;height:80px;background-image:radial-gradient(circle,var(--ink) 1.5px,transparent 1.9px);background-size:14px 14px;opacity:.5}
+
+/* page header */
+.crumb{background:none;border:0;padding:10px 4px 14px;gap:10px 16px;align-items:flex-end}
+.crumb h1{font-size:clamp(32px,3.6vw,48px);font-weight:900;letter-spacing:-.045em;line-height:1.02;flex:1 1 100%}
+.rinfo{margin-left:0;font-size:13.5px;font-weight:600;color:var(--mute)}
+.crumb .sync{font-size:13.5px;font-weight:600}
+.crumb .sync::before{width:9px;height:9px}
+.crumb .sync.ok::before{background:var(--primary)}
+.acts{margin-left:auto;gap:8px}
+.hol{background:var(--primary);color:var(--ink);border:0;border-radius:999px;padding:10px 20px;margin:0 0 12px;font-weight:700}
+
+/* pills and buttons */
+.fbtn,.staffbar .fbtn,.mf button,.bulk .go{height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:14.5px}
+.fbtn.pri{background:var(--primary);border-color:var(--primary);color:var(--ink)}
+.fbtn:hover:not(:disabled),.staffbar button:hover:not(:disabled),.mf button:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--card);box-shadow:none;filter:none;transform:translateY(-2px)}
+.fbtn:disabled{opacity:.4;cursor:default}
+.mf button{background:var(--card)}
+
+/* filter bar and quick totals */
+.fbar{background:var(--card);border:1px solid var(--grey);border-radius:var(--rl);padding:16px 20px;gap:12px 14px}
+.f label{font-size:12.5px;font-weight:600;color:var(--mute)}
+.f select,.f input,.box select,td select.cs,.staffbar input,.floors .n1{height:44px;border:1px solid var(--grey);border-radius:999px;background:var(--card);padding:0 16px;font-size:15px;font-weight:500}
+td select.cs{height:38px;padding:0 12px;font-size:14px}
+.f select.set{border-color:var(--primary);box-shadow:inset 0 0 0 1.5px var(--primary)}
+.f select:hover,.f input:hover,.box select:hover,td select.cs:hover:not(:disabled){border-color:var(--ink)}
+.sumrow{padding:14px 0 0;gap:8px}
+.sum{background:var(--card);border:1px solid var(--grey);border-radius:999px;padding:10px 18px;gap:8px}
+.sum b{font-size:20px;font-weight:800;letter-spacing:-.03em}.sum span{font-size:13.5px;font-weight:600;color:var(--mute)}
+.sum.on{background:var(--primary);border-color:var(--primary)}.sum.on span{color:var(--ink)}
+.sum:hover{border-color:var(--ink);box-shadow:none}
+
+/* panels */
+.page{padding:14px 0 100px}
+.rep,.card,.dk>div,.floors,.staffbar,.col,.mbox{background:var(--card);border:1px solid var(--grey);border-radius:var(--rl)}
+.card{padding:22px 24px;gap:14px}
+.card h2{font-size:22px;font-weight:700;letter-spacing:-.02em}.card h2 small{font-size:13.5px;font-weight:600}
+.card:hover{box-shadow:none;border-color:var(--ink)}
+
+/* chips */
+.ch{border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;border:1.5px solid transparent}
+.c-Dirty{background:var(--primary);color:var(--ink)}.c-Dirty::before{background:var(--ink)}
+.c-In{background:transparent;color:var(--ink);border:1.5px dashed var(--primary)}.c-In::before{background:var(--primary)}
+.c-Clean{background:transparent;color:var(--ink);border-color:var(--ink)}
+.c-Inspected{background:var(--ink);color:var(--card)}
+.c-To{background:transparent;color:var(--mute);border:1.5px dashed var(--grey)}
+.act{border-radius:999px;padding:2px 10px;font-size:12.5px;background:var(--card);border:1px solid var(--grey);color:var(--ink)}
+.act.a1{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.act.a0{background:var(--accT);color:var(--ink);border-color:transparent}
+.act.a5{color:var(--mute);border:1px dashed var(--grey)}
+.occ i{border-radius:999px;padding:0 4px;font-size:10.5px;color:var(--ink)}
+.occ .D{background:var(--ink);color:var(--card)}.occ .S{background:var(--grey)}.occ .A{background:transparent;box-shadow:inset 0 0 0 1.5px var(--primary)}
+.av{background:var(--ink)!important;color:var(--card)}
+.ok{color:var(--ink)}
+
+/* report table */
+.rep{overflow:auto}
+table{font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px}
+thead th{background:var(--card);color:var(--mute);font-size:12.5px;font-weight:600}
+tr.r:hover td{background:var(--hover)}
+tr.r.sel td{background:var(--accT)}
+tr.r td:first-child{box-shadow:inset 0 0 0 var(--primary)}
+tr.r:hover td:first-child{box-shadow:inset 4px 0 0 var(--primary)}
+tr.r:hover .rn{color:var(--ink)}
+.rn{white-space:normal;min-width:150px}
+tr.grp td{background:var(--head);font-size:13.5px}
+.rn{font-weight:800}
+tfoot td{background:var(--head)}
+td input.ck,th input.ck{accent-color:var(--primary)}
+
+/* dashboard */
+.dhero{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--grey);border-radius:var(--rx) var(--rx) var(--rx) 10px;padding:clamp(22px,3vw,40px);min-height:240px;display:grid;align-content:center;gap:12px}
+.dhero>*{position:relative;z-index:1;max-width:min(560px,62%)}
+.dhero .dd{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}.dhero .dd::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.dhero h2{margin:0;font-size:clamp(38px,5vw,68px);font-weight:900;letter-spacing:-.055em;line-height:.95}
+.dhero p{margin:0;font-size:16.5px;color:var(--mute);max-width:46ch}
+.dhero .blob{position:absolute;z-index:0;max-width:none;width:min(44%,470px);right:-3%;bottom:-62%;transition:transform .8s var(--ease)}
+.dhero .dm{position:absolute;z-index:0;max-width:none;right:30%;top:12%;width:22%;height:46%;background-image:radial-gradient(circle,var(--ink) 1.6px,transparent 2px);background-size:16px 16px;opacity:.85;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+.dhero .gl{position:absolute;z-index:0;max-width:none;width:62px;right:5%;top:12%;transition:transform .6s var(--ease)}
+.dhero:hover .gl{transform:rotate(90deg)}.dhero:hover .blob{transform:translate(-6px,-6px) rotate(-2deg)}
+.dk{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dk>div{padding:18px 20px;gap:4px;border-radius:var(--rm)}
+.dk b{font-size:clamp(30px,2.6vw,40px);font-weight:800;letter-spacing:-.045em;order:2}.dk span{order:1;font-size:13.5px;font-weight:600;color:var(--ink)}.dk small{order:3;font-size:12.5px;font-weight:600}
+.dk>div:nth-child(2){background:var(--primary);border-color:var(--primary);border-radius:var(--rm) var(--rm) 8px var(--rm)}
+.dk>div:nth-child(2) small{color:var(--ink)}
+.dk>div:hover{border-color:var(--ink);box-shadow:none}.dk>div:hover b{color:var(--ink)}
+.sbar{height:16px;border-radius:999px;gap:3px;background:var(--line)}.sbar.big{height:26px}
+.sbar i:first-child{border-radius:999px 0 0 999px}.sbar i:last-child{border-radius:0 999px 999px 0}.sbar i:only-child{border-radius:999px}
+.brow{gap:8px 14px}.brow .track{height:16px;gap:3px}.brow .track i{border-radius:999px}
+.brow .nm{font-size:14px;font-weight:700}.brow .v{font-size:15px;font-weight:800}
+.lg2{font-size:13px;font-weight:600}.lg2 i{width:12px;height:12px;border-radius:50%}
+.plist li{padding:9px 8px;margin-inline:-8px;border-radius:16px;border-bottom-color:var(--line)}
+.plist li:hover{background:var(--hover)}.plist li:hover b{color:var(--ink)}
+.plist b{font-weight:800}
+
+/* live monitor */
+.mon h2{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:22px 0 10px}
+.tiles{gap:8px}
+.tl{border-radius:18px;border:1px solid var(--grey);border-top:5px solid var(--grey);padding:10px 12px;background:var(--card)}
+.tl.Dirty{border-top-color:var(--primary);background:var(--dirtyT)}
+.tl.In{border-top:5px dashed var(--primary);background:var(--card)}
+.tl.Clean{border-top-color:var(--grey)}
+.tl.Inspected{border-top-color:var(--ink);background:var(--inspT)}
+.tl b{font-weight:800;font-size:18px}
+.tl:hover{box-shadow:none;border-color:var(--ink)}
+.tl.sel{outline:2.5px solid var(--primary)}
+.tl .nt{background:var(--primary);color:var(--ink)}
+.lg{font-size:13px;font-weight:600}
+
+/* housekeepers */
+.staffbar{padding:18px 20px;gap:14px}
+.staffbar input{flex:1}
+.auto p{font-size:13.5px}
+.floors{overflow:auto}
+.floors thead th{background:var(--card)}
+.cols{gap:12px}
+.col{max-height:70vh}
+.colh{padding:14px 16px}
+.bar{height:8px;border-radius:999px}
+.it{border-radius:14px}.it:hover{background:var(--hover)}
+
+/* drawer, dialogs, bulk bar, tooltip */
+.drawer{top:10px;bottom:10px;right:10px;width:min(430px,calc(100vw - 20px));border:1px solid var(--grey);border-radius:var(--rx);overflow:hidden;box-shadow:0 20px 60px rgb(17 17 17/.18);background:var(--card);transform:translateX(calc(100% + 24px))}
+.dh{background:var(--card);border-bottom:1px solid var(--line);padding:18px 20px}
+.dh b{font-size:28px;font-weight:900;letter-spacing:-.04em}
+.dh .x{border-radius:50%;width:42px;height:42px;border:1px solid var(--grey)}
+.dh .x:hover{background:var(--ink);color:var(--card)}
+.dbody{padding:18px 20px 28px}
+.box{border:1px solid var(--grey);border-radius:var(--rm);padding:14px 16px}
+.box h3{font-size:13px;font-weight:600}
+.steps{gap:6px}
+.steps button{height:44px;border-radius:999px;border:1px solid var(--grey);font-size:13px;font-weight:700;background:var(--card)}
+.steps button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--ink)}
+.steps button:hover:not(:disabled):not([aria-pressed=true]){border-color:var(--ink);color:var(--ink)}
+.inst{background:var(--accT);border-left:4px solid var(--primary);border-radius:14px}
+.scrim{background:rgb(17 17 17/.3)}
+.modal{background:rgb(17 17 17/.35)}
+.mbox{border-radius:var(--rl);box-shadow:0 30px 70px rgb(17 17 17/.2)}
+.mbox h2{background:var(--card);font-size:22px;font-weight:800;letter-spacing:-.03em;padding:20px 22px 10px;border:0}
+.mb{padding:10px 22px 18px}
+.mgrid div{border-radius:16px}.mgrid b{font-weight:800}
+.mok{border-radius:999px;padding:8px 16px}.mok.good{background:var(--ink);color:var(--card)}.mok.bad{background:var(--primary);color:var(--ink)}
+.mf{border-top:1px solid var(--line);padding:14px 22px}
+.bulk{background:var(--ink);border-radius:999px;padding:8px 10px 8px 20px;box-shadow:0 14px 34px rgb(17 17 17/.25)}
+.bulk select{border-radius:999px;height:40px;background:var(--card);color:var(--ink)}
+.bulk .go{height:40px;background:var(--primary);border-color:var(--primary);color:var(--ink)}
+.bulk .cn{color:var(--card)}
+.tip{background:var(--ink);border-radius:14px;padding:8px 12px;font-size:12.5px}.tip::after{border-top-color:var(--ink)}
+.empty{font-weight:600}
+
+/* tablet: icon rail */
+@media(max-width:1080px){
+ :root{--side:84px}
+ .abar{padding:18px 10px 12px;align-items:center}
+ .prop{padding:0}.prop>div,.tabs button span,.side-art{display:none}
+ .tabs button{width:56px;height:56px;padding:0;justify-content:center}
+ .dhero>*{max-width:100%}.dhero .blob{width:60%;right:-22%;bottom:-50%;opacity:.95}.dhero .dm,.dhero .gl{display:none}
+}
+/* mobile: the sidebar becomes a top bar with scrolling pills */
+@media(max-width:760px){
+ body{padding:10px 10px 0}
+ .app{position:sticky;top:8px;left:auto;bottom:auto;width:auto;border-radius:26px}
+ .abar{flex-direction:row;align-items:center;gap:10px;padding:8px;overflow:hidden}
+ .prop i{width:38px;height:38px}
+ .tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none;flex:1}
+ .tabs button{width:auto;height:44px;padding:0 14px;flex:none}.tabs button span{display:inline}.tabs button svg{display:none}
+ .crumb h1{font-size:34px}
+ .acts{margin-left:0;width:100%}.acts .fbtn{flex:1 1 auto}
+ .fbar{padding:14px}
+ .dhero{min-height:0;padding-bottom:120px}.dhero .blob{width:300px;right:-80px;bottom:-150px}
+ .dk{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+
 <div class="bulk" id="bulk" role="region" aria-label="Assign selected rooms"><b id="bn"></b><select id="bwho" aria-label="Assign selected to"></select><button type="button" class="go" id="bgo">Assign</button><button type="button" class="cn" id="bclr">Cancel</button></div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox"><h2 id="mt">Upload report</h2><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></div></div>
 <div class="scrim" id="scrim"></div>
@@ -322,10 +526,10 @@ const act=r=>{if(r.da!=null)return 'Departure clean';
  if(r.hk==='Dirty')return 'Vacant dirty clean';if(r.ea!=null)return 'Arrival check';return ''};
 const actTag=r=>{const a=act(r);return a?`<span class="act a${ACTS.indexOf(a)}">${esc(a)}</span>`:''};
 const TASKS=['To do','In progress','Done','Inspected'];
-const PAL=['#1f7a5a','#2f6fd6','#c2410c','#7c3aed','#be185d','#0e7490','#a16207','#4d7c0f','#b91c1c','#475569'];
+const PAL=['#111111'];
 let HK=[],AS={},db=null,canWrite=true,loaded=false;
 const hkOf=id=>HK.find(h=>h.id===id);const hkName=id=>hkOf(id)?.name||'';
-const colOf=id=>{const i=HK.findIndex(h=>h.id===id);return i<0?'#94a3b8':PAL[i%PAL.length]};
+const colOf=id=>{const i=HK.findIndex(h=>h.id===id);return i<0?'#AAA9B1':PAL[i%PAL.length]};
 const ini=n=>String(n||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const av=id=>`<span class="av" style="background:${colOf(id)}" aria-hidden="true">${esc(ini(hkName(id)))}</span>`;
 let FL={};
@@ -412,9 +616,12 @@ function drawDash(){
  const ppl=HK.map(h=>{const rs=R.filter(r=>asg(r)?.hks.includes(h.id)),fls=[...new Set(rs.map(r=>r.floor))].concat(Object.keys(FL).map(Number).filter(f=>flHK(f).includes(h.id))).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b),dn=rs.filter(r=>['Done','Inspected'].includes(stOf(r))).length,p=rs.filter(r=>stOf(r)==='In progress').length;return {h,rs,fls,dn,p}});
  const pmx=Math.max(1,...ppl.map(x=>x.rs.length));
  const pplRows=ppl.length?ppl.map(({h,rs,fls,dn,p})=>`<div class="nm">${esc(h.name)}<small>${fls.length?'Floor'+(fls.length>1?'s ':' ')+fls.join(', '):'No floor yet'}${fls.some(f=>flHK(f).length>1)?' (shared)':''}</small></div><div><div class="track" style="width:${rs.length/pmx*100}%;background:${rs.length?'var(--head)':'transparent'};border-radius:3px" role="img" aria-label="${esc(h.name)}: ${dn} done, ${p} in progress of ${rs.length}">${seg(dn,rs.length||1,C.done,'Done')}${seg(p,rs.length||1,C.ip,'In progress')}</div></div><div class="v">${dn}/${rs.length}</div>`).join(''):'<p class="sub">Add housekeepers in the Housekeepers tab.</p>';
- const occ=[['Departure','var(--dep)'],['Departure + Arrival','#8b5cf6'],['Stayover','var(--stay)'],['Arrival','var(--arr)'],['Vacant','#94a3b8']].map(([o,c])=>[o,c,R.filter(r=>r.occ===o).length]).filter(x=>x[2]);
+ const occ=[['Departure','var(--dep)'],['Departure + Arrival','var(--primary)'],['Stayover','var(--stay)'],['Arrival','var(--arr)'],['Vacant','var(--line)']].map(([o,c])=>[o,c,R.filter(r=>r.occ===o).length]).filter(x=>x[2]);
  const pri=tc.filter(r=>!['Done','Inspected'].includes(stOf(r))&&(r.da!=null&&r.ea!=null||r.instr||r.detail)).sort((a,b)=>((b.da!=null&&b.ea!=null)-(a.da!=null&&a.ea!=null))||a.room-b.room);
+ const hr=new Date().getHours(),greet=hr<5?'Good night':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+ const lead=`${tc.length-done} of ${tc.length} rooms still to clean${turnR.filter(r=>!['Done','Inspected'].includes(stOf(r))).length?`, ${turnR.filter(r=>!['Done','Inspected'].includes(stOf(r))).length} turnovers first`:''}.${una?` ${una} rooms are on floors with nobody yet.`:''}`;
  $('dash').innerHTML=`
+ <section class="dhero" aria-label="Today"><div class="dm" aria-hidden="true"></div><svg class="blob" viewBox="0 0 410 380" aria-hidden="true"><defs><mask id="dashcut"><rect width="410" height="380" fill="#fff"/><circle cx="268" cy="150" r="58" fill="#000"/></mask></defs><g fill="#FF2B0A" mask="url(#dashcut)"><path d="M318 46c58 30 92 98 86 166-6 70-52 120-112 148-62 29-128 34-184 4C52 334 8 270 6 200 4 128 46 62 108 30 170-2 258 15 318 46Z"/></g></svg><svg class="gl" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 8a32 32 0 1 1-32 32h16a16 16 0 1 0 16-16z" fill="#111111"/><rect x="8" y="8" width="24" height="10" rx="5" fill="#FF2B0A"/></svg><p class="dd">Report for ${fd(REPORT_DATE)}${HOLIDAY?' · '+esc(HOLIDAY):''}</p><h2>${greet}.</h2><p>${esc(lead)}</p></section>
  <div class="dk">${kp.map(([v,l,s])=>`<div><span>${l}</span><b>${v}</b>${s?`<small>${esc(s)}</small>`:''}</div>`).join('')}</div>
  <div class="card"><h2>Cleaning progress <small>${done} of ${tc.length} rooms done · ${fd(REPORT_DATE)}${HOLIDAY?' · '+esc(HOLIDAY):''}</small></h2>
   <div class="sbar big" role="img" aria-label="${done} done, ${ip} in progress, ${todo} not started">${seg(done,tc.length||1,C.done,'Done')}${seg(ip,tc.length||1,C.ip,'In progress')}${seg(todo,tc.length||1,'var(--line)','Not started')}</div>
