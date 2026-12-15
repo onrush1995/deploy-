@@ -82,17 +82,21 @@ footer a{transition:color .15s}
  background:color-mix(in srgb,currentColor 14%,transparent);border:1px solid color-mix(in srgb,currentColor 28%,transparent);transition:background-color .3s,border-color .3s}
 .dn:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
 .dn:focus-visible{outline:2px solid #f5b800;outline-offset:2px}
-.dn .k{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#f5b800;color:#1f2b38;display:grid;place-items:center;box-shadow:0 1px 3px #0004;transition:transform .35s cubic-bezier(.2,.7,.2,1),background-color .35s}
-.dn svg{position:absolute;transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.dn .k{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#f5b800;color:#1f2b38;display:grid;place-items:center;box-shadow:0 1px 3px #0004;transition:transform .55s cubic-bezier(.34,1.45,.64,1),background-color .5s ease,box-shadow .5s ease}
+.dn svg{position:absolute;transition:opacity .35s ease,transform .55s cubic-bezier(.34,1.45,.64,1)}
 .dn .moon{opacity:0;transform:rotate(-90deg) scale(.5)}
 .dn[aria-pressed=true] .k{transform:translateX(28px);background:#dfe6ef}
 .dn[aria-pressed=true] .sun{opacity:0;transform:rotate(90deg) scale(.5)}
 .dn[aria-pressed=true] .moon{opacity:1;transform:none}
 .dn .stars{position:absolute;inset:0;pointer-events:none}
-.dn .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .3s .1s}
+.dn .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:0;transform:scale(.3);transition:opacity .4s ease .15s,transform .5s cubic-bezier(.34,1.45,.64,1) .15s}
 .dn .stars i:nth-child(1){left:11px;top:9px}.dn .stars i:nth-child(2){left:18px;top:18px;width:2px;height:2px}.dn .stars i:nth-child(3){left:8px;top:20px;width:2px;height:2px}
-.dn[aria-pressed=true] .stars i{opacity:.7}
-:root.tt,:root.tt *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease!important}
+.dn[aria-pressed=true] .stars i{opacity:.75;transform:none}
+.dn[aria-pressed=true] .k{box-shadow:0 0 0 3px #dfe6ef22,0 1px 3px #0005}
+.dn:active .k{width:28px}.dn[aria-pressed=true]:active .k{transform:translateX(24px)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}::view-transition-old(root){z-index:1}
+:root.tt,:root.tt *{transition:background-color .6s cubic-bezier(.4,0,.2,1),color .6s cubic-bezier(.4,0,.2,1),border-color .6s cubic-bezier(.4,0,.2,1),fill .6s cubic-bezier(.4,0,.2,1)!important}
 @media (prefers-reduced-motion:reduce){.dn .k,.dn svg{transition:none}:root.tt,:root.tt *{transition:none!important}}
 .top .nav .dn{margin-left:4px}
 @media(max-width:600px){.top .nav{flex-wrap:nowrap}.top .nav nav,.top .nav>.btn{display:none}.top .nav .dn{margin-left:auto}}
@@ -314,8 +318,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
  const mode=()=>pref||(r.dataset.theme==='dark'||r.dataset.theme==='light'?r.dataset.theme:(mq.matches?'dark':'light'));
  const sync=()=>{const n=mode()==='dark';document.querySelectorAll('.dn').forEach(b=>{b.setAttribute('aria-pressed',n);b.title=n?'Day mode':'Night mode';b.setAttribute('aria-label',n?'Switch to day mode':'Switch to night mode')})};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dn');if(!b)return;e.preventDefault();
-  r.classList.add('tt');pref=mode()==='dark'?'light':'dark';try{localStorage.setItem('hk-theme',pref)}catch(err){}apply();sync();
-  clearTimeout(window.__dnT);window.__dnT=setTimeout(()=>r.classList.remove('tt'),450)});
+  const next=mode()==='dark'?'light':'dark',swap=()=>{pref=next;try{localStorage.setItem('hk-theme',pref)}catch(err){}apply();sync()};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){swap();return}
+  if(document.startViewTransition){
+   /* the new colours spread out from the switch as a growing circle */
+   const bx=b.getBoundingClientRect(),x=bx.left+bx.width/2,y=bx.top+bx.height/2,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+   b.setAttribute('aria-pressed',next==='dark');
+   try{const vt=document.startViewTransition(swap);
+    vt.ready.then(()=>r.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:700,easing:'cubic-bezier(.65,0,.35,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+    return}catch(err){}
+  }
+  r.classList.add('tt');swap();clearTimeout(window.__dnT);window.__dnT=setTimeout(()=>r.classList.remove('tt'),650)});
  new MutationObserver(()=>{apply();sync()}).observe(r,{attributes:true,attributeFilter:['data-theme','style']});
  mq.addEventListener&&mq.addEventListener('change',sync);
  apply();sync();
