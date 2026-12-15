@@ -125,7 +125,7 @@ th button{transition:color .15s}th button:hover{color:var(--ink)}
   </nav>
   <div class="side-art" aria-hidden="true"><div class="dm"></div><svg class="blob" viewBox="0 0 410 380" aria-hidden="true"><defs><mask id="sidecut"><rect width="410" height="380" fill="#fff"/><circle cx="268" cy="150" r="58" fill="#000"/></mask></defs><g fill="#FF2B0A" mask="url(#sidecut)"><path d="M318 46c58 30 92 98 86 166-6 70-52 120-112 148-62 29-128 34-184 4C52 334 8 270 6 200 4 128 46 62 108 30 170-2 258 15 318 46Z"/></g></svg></div>
 </div></div>
-<div class="crumb"><h1 id="ttl">Housekeeping report</h1><span class="rinfo" id="rinfo"></span><span class="sync" id="sync">Connecting…</span><div class="acts"><button type="button" class="fbtn" id="dlb1" hidden>Daily report (1 page)</button><button type="button" class="fbtn" id="dlb" hidden>Full report with task sheets</button><button type="button" class="fbtn pri" id="upb">Upload Clock PMS+ report</button><button type="button" class="fbtn" id="signin" hidden>Sign in with Google</button><button type="button" class="fbtn" id="signout" hidden>Sign out</button><input type="file" id="upf" accept="application/pdf,.pdf" hidden></div></div>
+<div class="crumb"><h1 id="ttl">Housekeeping report</h1><div class="meta2"><span class="rinfo" id="rinfo"></span><span class="sync" id="sync">Connecting…</span></div><div class="acts"><button type="button" class="fbtn" id="dlb1" hidden>Daily report (1 page)</button><button type="button" class="fbtn" id="dlb" hidden>Full report with task sheets</button><button type="button" class="fbtn pri" id="upb">Upload Clock PMS+ report</button><button type="button" class="fbtn" id="signin" hidden>Sign in with Google</button><button type="button" class="fbtn" id="signout" hidden>Sign out</button><input type="file" id="upf" accept="application/pdf,.pdf" hidden></div></div>
 <div class="hol" id="hol" hidden></div>
 
 <style>
@@ -469,6 +469,53 @@ td input.ck,th input.ck{accent-color:var(--primary)}
 .tip{background:var(--ink);border-radius:14px;padding:8px 12px;font-size:12.5px}.tip::after{border-top-color:var(--ink)}
 .empty{font-weight:600}
 
+
+/* refinements */
+.crumb{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "i i";align-items:end;column-gap:20px;row-gap:6px;padding:14px 4px 18px}
+.crumb h1{grid-area:t;flex:none}
+.acts{grid-area:a;align-self:end;margin:0}
+.crumb .meta2{grid-area:i;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.app .prop small{line-height:1.35;margin-top:2px}
+.dk>div{align-content:start;min-height:122px}
+.dk>div:nth-child(2) span{font-weight:700}
+.sbar,.brow .track{border-radius:999px;overflow:hidden;gap:2px}
+.sbar i,.sbar i:first-child,.sbar i:last-child,.brow .track i{border-radius:0}
+.brow .track{background:var(--line)}
+.brow{row-gap:12px}
+.brow .nm small{font-size:12px}
+.tl{border:1px solid var(--grey);border-radius:16px;padding:11px 11px 9px;box-shadow:inset 0 5px 0 var(--grey);min-height:88px}
+.tl.Dirty{border-color:var(--primary);box-shadow:inset 0 5px 0 var(--primary)}
+.tl.In{border:1px dashed var(--primary);box-shadow:inset 0 5px 0 rgb(255 43 10/.4)}
+.tl.Clean{box-shadow:inset 0 5px 0 var(--grey)}
+.tl.Inspected{box-shadow:inset 0 5px 0 var(--ink)}
+.tl b{font-size:17px;gap:4px;margin-top:2px}
+.occ{gap:2px;flex-wrap:nowrap}.occ i{font-size:9.5px;line-height:15px;padding:0 4px}
+.tl .st{font-size:12px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.steps button{padding:0 4px;font-size:12.5px;white-space:nowrap}
+.staffbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:16px 24px}
+.staffbar form{align-self:start}
+.auto{gap:10px}
+.it{gap:10px;padding:8px 8px}
+.it .ch{font-size:11.5px;padding:1px 8px;flex:none}
+.colh .t{font-size:16px}
+.colh .x{font-weight:600;border-radius:999px;padding:4px 10px}.colh .x:hover{background:var(--primary);color:var(--ink)}
+.f select{max-width:260px}
+.fbar{align-items:flex-end}
+#reset{height:44px}
+thead th{letter-spacing:0;padding-block:12px}
+tr.cm td{font-size:13px}
+.tabs button[aria-selected=true] svg{transform:none}
+.side-art{height:150px}
+.hol{display:inline-flex;align-items:center;gap:10px}
+.mbox h2{padding-top:22px}
+@media(max-width:1180px){.staffbar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .crumb{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "i" "a";padding-top:18px}
+ .acts{width:100%}
+ .dk>div{min-height:0}
+ .f select{max-width:none}
+}
 /* tablet: icon rail */
 @media(max-width:1080px){
  :root{--side:84px}
@@ -621,7 +668,7 @@ function drawDash(){
  const hr=new Date().getHours(),greet=hr<5?'Good night':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
  const lead=`${tc.length-done} of ${tc.length} rooms still to clean${turnR.filter(r=>!['Done','Inspected'].includes(stOf(r))).length?`, ${turnR.filter(r=>!['Done','Inspected'].includes(stOf(r))).length} turnovers first`:''}.${una?` ${una} rooms are on floors with nobody yet.`:''}`;
  $('dash').innerHTML=`
- <section class="dhero" aria-label="Today"><div class="dm" aria-hidden="true"></div><svg class="blob" viewBox="0 0 410 380" aria-hidden="true"><defs><mask id="dashcut"><rect width="410" height="380" fill="#fff"/><circle cx="268" cy="150" r="58" fill="#000"/></mask></defs><g fill="#FF2B0A" mask="url(#dashcut)"><path d="M318 46c58 30 92 98 86 166-6 70-52 120-112 148-62 29-128 34-184 4C52 334 8 270 6 200 4 128 46 62 108 30 170-2 258 15 318 46Z"/></g></svg><svg class="gl" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 8a32 32 0 1 1-32 32h16a16 16 0 1 0 16-16z" fill="#111111"/><rect x="8" y="8" width="24" height="10" rx="5" fill="#FF2B0A"/></svg><p class="dd">Report for ${fd(REPORT_DATE)}${HOLIDAY?' · '+esc(HOLIDAY):''}</p><h2>${greet}.</h2><p>${esc(lead)}</p></section>
+ <section class="dhero" aria-label="Today"><div class="dm" aria-hidden="true"></div><svg class="blob" viewBox="0 0 410 380" aria-hidden="true"><defs><mask id="dashcut"><rect width="410" height="380" fill="#fff"/><circle cx="268" cy="150" r="58" fill="#000"/></mask></defs><g fill="#FF2B0A" mask="url(#dashcut)"><path d="M318 46c58 30 92 98 86 166-6 70-52 120-112 148-62 29-128 34-184 4C52 334 8 270 6 200 4 128 46 62 108 30 170-2 258 15 318 46Z"/></g></svg><svg class="gl" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 8a32 32 0 1 1-32 32h16a16 16 0 1 0 16-16z" fill="#111111"/><rect x="8" y="8" width="24" height="10" rx="5" fill="#FF2B0A"/></svg><p class="dd">Today, ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}${HOLIDAY?' · report day is '+esc(HOLIDAY):''}</p><h2>${greet}.</h2><p>${esc(lead)}</p></section>
  <div class="dk">${kp.map(([v,l,s])=>`<div><span>${l}</span><b>${v}</b>${s?`<small>${esc(s)}</small>`:''}</div>`).join('')}</div>
  <div class="card"><h2>Cleaning progress <small>${done} of ${tc.length} rooms done · ${fd(REPORT_DATE)}${HOLIDAY?' · '+esc(HOLIDAY):''}</small></h2>
   <div class="sbar big" role="img" aria-label="${done} done, ${ip} in progress, ${todo} not started">${seg(done,tc.length||1,C.done,'Done')}${seg(ip,tc.length||1,C.ip,'In progress')}${seg(todo,tc.length||1,'var(--line)','Not started')}</div>
