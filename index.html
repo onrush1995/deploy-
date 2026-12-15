@@ -628,19 +628,18 @@ async function makeReportPdf(){
  y+=8;const sw=(CW-12)/2;doc.setFontSize(8);doc.setTextColor(...MUTE);doc.text('Prepared by',L,y);doc.text('Approved by (Housekeeping supervisor)',L+sw+12,y);
  doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(L,y+12,L+sw,y+12);doc.line(L+sw+12,y+12,W-L,y+12);doc.setFontSize(7.5);doc.text('Name, signature and date',L,y+16);doc.text('Name, signature and date',L+sw+12,y+16);
  // ---- sheets
- big2='Housekeeper task sheet';
- const sheets=HK.filter(h=>R.some(r=>ownerOf(r)===h.id)).map(h=>({name:h.name,all:R.filter(r=>ownerOf(r)===h.id).sort((a,b)=>a.room-b.room)}));
- const noFl=R.filter(r=>!ownerOf(r));[...new Set(noFl.map(r=>r.floor))].sort((a,b)=>a-b).forEach(f=>sheets.push({name:`Floor ${f}: no housekeeper`,all:noFl.filter(r=>r.floor===f).sort((a,b)=>a.room-b.room)}));
+ big2='Floor task sheet';
+ const sheets=[...new Set(R.map(r=>r.floor))].sort((a,b)=>a-b).map(f=>{const hs=flHK(f);return {name:`Floor ${f}`,who:hs.length?hs.map(hkName).join(' + '):'No housekeeper yet',shared:hs.length>1,all:R.filter(r=>r.floor===f).sort((a,b)=>a.room-b.room)}});
  const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
  const drawSheet=(h,sc)=>{doc.addPage();band(false);h.rooms=h.all.filter(r=>needs(r));
   const fl=[...new Set(h.all.map(r=>r.floor))],one=sc<.66,sep=sc<.8?'  ·  ':'\n';
-  doc.setFont('helvetica','bold');doc.setFontSize(h.name.length>20?16:22);doc.setTextColor(...INK);doc.text(h.name,L,31);
-  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(`${h.all.length} rooms · ${h.rooms.length} to clean`,W-L,31,{align:'right'});
-  doc.setFontSize(9.5);doc.setTextColor(...MUTE);doc.text(`Floor${fl.length>1?'s':''} ${fl.join(' and ')}  ·  ${pl(cnt(h.rooms,'Departure'),'departure')}  ·  ${pl(cnt(h.rooms,'Linen change'),'linen change')}  ·  ${pl(cnt(h.rooms,'Dirty room'),'dirty room')}`,L,37);
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(...INK);doc.text(h.name,L,31);
+  doc.setFontSize(h.who.length>24?11:14);doc.text(h.who,W-L,31,{align:'right'});doc.setFont('helvetica','normal');
+  doc.setFontSize(9.5);doc.setTextColor(...MUTE);doc.text(`${h.all.length} rooms  ·  ${h.rooms.length} to clean  ·  ${pl(cnt(h.rooms,'Departure'),'departure')}  ·  ${pl(cnt(h.rooms,'Linen change'),'linen change')}  ·  ${pl(cnt(h.rooms,'Dirty room'),'dirty room')}`,L,37);
   doc.text('Start ______  Finish ______',W-L,37,{align:'right'});doc.setFillColor(...GREEN);doc.rect(L,40,CW,.6,'F');
   const body=h.all.map(r=>{const g=[];if(r.da!=null)g.push(pp(r.da,r.dc).replace(' + 0','').replace(' + ','+')+' departing');if(r.ia!=null)g.push(pp(r.ia,r.ic).replace(' + 0','').replace(' + ','+')+' in house');if(r.ea!=null)g.push(pp(r.ea,r.ec).replace(' + 0','').replace(' + ','+')+' arriving');
    const n=[];if(turn(r))n.push('Turnover: clean first');if(r.instr)n.push(r.instr);if(r.detail)n.push(r.detail);if(r.note)n.push(r.note);if(r.ia!=null&&r.night)n.push(`Night ${r.night} of ${r.tot}`);
-   return ['',one?`${r.room} ${r.type.replace(/^Green /,'')}`:`${r.room}\n${r.type.replace(/^Green /,'')}`,taskOf(r),g.join(sep),n.join(sep),'','']});
+   const by=h.shared&&needs(r)?hkName(ownerOf(r)):'';return ['',one?`${r.room} ${r.type.replace(/^Green /,'')}`:`${r.room}\n${r.type.replace(/^Green /,'')}`,taskOf(r)+(by?(one?' · ':'\n')+by:''),g.join(sep),n.join(sep),'','']});
   const fs=Math.max(5.3,8.6*sc),pad=Math.max(.3,2*sc);
   doc.autoTable({...tblBase,startY:44,margin:{...tblBase.margin,bottom:38},rowPageBreak:'avoid',head:[['DONE','ROOM','TASK','GUESTS','NOTES','TIME','INITIALS']],body,
    styles:{...tblBase.styles,fontSize:fs,cellPadding:{top:pad,bottom:pad,left:1.6,right:1.6}},
@@ -658,7 +657,7 @@ async function makeReportPdf(){
     if(d.column.index>=5){doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(d.cell.x,d.cell.y,d.cell.x,d.cell.y+d.cell.height)}}});
   const yy=doc.lastAutoTable.finalY+6;
   doc.setFontSize(7.8);doc.setTextColor(...MUTE);doc.text('Report maintenance issues, lost property and minibar use to the supervisor before the end of the shift.',L,yy);
-  const tw=(CW-16)/3;['Housekeeper signature','Supervisor inspection','Rooms released to reception at'].forEach((s,i)=>{const x=L+i*(tw+8);doc.setFontSize(8);doc.text(s,x,yy+7);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(x,yy+16,x+tw,yy+16)});
+  const tw=(CW-16)/3;[h.shared?'Housekeeper signatures':'Housekeeper signature','Supervisor inspection','Rooms released to reception at'].forEach((s,i)=>{const x=L+i*(tw+8);doc.setFontSize(8);doc.text(s,x,yy+7);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(x,yy+16,x+tw,yy+16)});
   return yy+16};
  for(const h of sheets){
   for(const sc of [1,.9,.8,.72,.64,.57,.5,.45,.4,.36,.33,.3]){const p0=doc.getNumberOfPages();const end=drawSheet(h,sc);

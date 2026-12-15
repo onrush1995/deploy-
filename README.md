@@ -5,7 +5,7 @@ A housekeeping board for GreenStar Oulu that reads the **Clock PMS+ housekeeping
 - **Housekeeping report**, **Live monitor** and **Housekeepers** tabs, with filters, grouping and sorting
 - Activities per room: departure clean, stayover, stayover with linen change (every 4th night, skipped on Finnish public holidays), vacant dirty clean, arrival check
 - Housekeepers work **by floor**: each floor gets one housekeeper, or two who split its rooms in room-number order. Auto-assign evens out the room counts (at most 2 floors per person, 2 people per floor) and warns when someone has more than 13 rooms
-- **Daily report (1 page)** and **Full report with task sheets** as PDF downloads
+- **Daily report (1 page)** and **Full report with task sheets** (one page per floor) as PDF downloads
 
 **Storage:** right now the board keeps housekeepers, assignments and the last uploaded report **in the browser only** (the status line says *Saved in this browser only*). Use the same computer and browser each day; clearing browser data empties the board. No sign-in is needed.
 
