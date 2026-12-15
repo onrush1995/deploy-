@@ -364,6 +364,37 @@ body.ed-on .tip{background:var(--ink);color:var(--bg)}body.ed-on .tip::after{bor
 body.ed-on :is(button,input,select,[tabindex]):focus-visible{outline-color:var(--y)}
 @media(max-width:760px){body.ed-on .sum{padding:2px 14px}body.ed-on .sum b{font-size:22px}}
 
+
+/* filter bar: even grid, underlined fields with a small arrow; totals and key on their own rows */
+body.ed-on .fbar{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(6,minmax(0,1fr));gap:18px 28px;align-items:end;padding:22px 0 24px}
+body.ed-on .fbar .f{display:grid;gap:8px;min-width:0;flex:none}
+body.ed-on .fbar .f label{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ed-on .fbar .f select,body.ed-on .fbar .f input{-webkit-appearance:none;appearance:none;width:100%;max-width:none;height:40px;margin:0;padding:0 24px 0 0;font:400 15.5px var(--ed-f);color:var(--ink);background-color:transparent;border:0;border-bottom:1px solid var(--soft);border-radius:0;box-shadow:none;outline:none;transition:border-color .2s,color .2s}
+body.ed-on .fbar .f select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238c8c8c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;background-size:12px 8px;text-overflow:ellipsis}
+body.ed-on .fbar .f input{padding-right:0}
+body.ed-on .fbar .f input::placeholder{color:var(--mute)}
+body.ed-on .fbar .f input::-webkit-search-cancel-button{filter:grayscale(1)}
+body.ed-on .fbar .f select:hover,body.ed-on .fbar .f input:hover{border-bottom-color:var(--mute)}
+body.ed-on .fbar .f select:focus,body.ed-on .fbar .f input:focus{border-bottom-color:var(--ink)}
+body.ed-on .fbar .f select:focus-visible,body.ed-on .fbar .f input:focus-visible{outline:2px solid var(--y);outline-offset:4px}
+body.ed-on .fbar .f select.set{color:var(--y);border-bottom-color:var(--y)}
+body.ed-on .fbar{position:relative}
+body.ed-on .fbar #reset{all:unset;position:absolute;right:0;top:20px;cursor:pointer;font:400 12.5px var(--ed-f);color:var(--y);border-bottom:1px solid transparent}
+body.ed-on .fbar #reset:hover{border-bottom-color:var(--y)}
+body.ed-on .fbar #reset[hidden]{display:none}
+body.ed-on .fbar #reset::after{content:" ×"}
+body.ed-on .sumrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 0;padding:22px max(2vw,12px) 4px}
+body.ed-on .sum{display:inline-flex;align-items:baseline;gap:9px}
+body.ed-on .sum b{line-height:1}
+body.ed-on .lg{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:6px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink)}
+body.ed-on .lg .lgk{color:var(--mute);margin-right:-8px}
+body.ed-on .lg .lgsep{width:1px;height:16px;background:var(--line)}
+body.ed-on .lg .ch{border:0!important;padding:0;font-size:13px;font-weight:400;gap:7px}
+body.ed-on .lg .ch::before{width:8px;height:8px}
+body.ed-on .lg .lgi{display:inline-flex;align-items:center;gap:8px}
+body.ed-on .lg .occ i{font-size:10px;line-height:15px;padding:0 5px;letter-spacing:.02em}
+@media(max-width:1279px){body.ed-on .fbar{grid-template-columns:repeat(4,minmax(0,1fr))}body.ed-on .fbar .f:first-child{grid-column:span 2}}
+@media(max-width:760px){body.ed-on .fbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}body.ed-on .fbar .f:first-child,body.ed-on .fbar #reset{grid-column:1/-1}body.ed-on .sumrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.ed-on .sum{flex:none}body.ed-on .lg .lgsep{display:none}}
 /* header actions as clear buttons */
 body.ed-on .crumb{align-items:center;grid-template-columns:minmax(120px,.6fr) minmax(0,1fr) auto}
 @media(max-width:1180px) and (min-width:901px){body.ed-on .crumb{grid-template-columns:minmax(0,1fr) auto}body.ed-on .crumb h1{grid-column:1;grid-row:1}body.ed-on .crumb .rinfo{grid-column:1;grid-row:2}body.ed-on .crumb .sync{grid-column:1;grid-row:3}body.ed-on .crumb .acts{grid-column:2;grid-row:1/span 3}}
@@ -532,7 +563,7 @@ tfoot td{background:var(--head);font-weight:700;border-bottom:0;font-variant-num
 .lg .occ i{display:inline-block}
 </style>
 <section id="v-monitor" class="mon" hidden>
-  <div class="lg"><span class="ch c-Dirty">Dirty</span><span class="ch c-In">In progress</span><span class="ch c-Clean">Clean</span><span class="ch c-Inspected">Inspected</span><span class="occ"><i class="D">OUT</i></span>Departure<span class="occ"><i class="S">IN</i></span>In hotel<span class="occ"><i class="A">EXP</i></span>Expected</div>
+  <div class="lg" aria-label="Key"><span class="lgk">Status</span><span class="ch c-Dirty">Dirty</span><span class="ch c-In">In progress</span><span class="ch c-Clean">Clean</span><span class="ch c-Inspected">Inspected</span><span class="lgsep" aria-hidden="true"></span><span class="lgk">Guests</span><span class="lgi"><span class="occ"><i class="D">OUT</i></span>Departure</span><span class="lgi"><span class="occ"><i class="S">IN</i></span>In hotel</span><span class="lgi"><span class="occ"><i class="A">EXP</i></span>Expected</span></div>
   <div id="mon"></div>
 </section>
 
@@ -691,13 +722,13 @@ function drawReport(rs){
  $('hd').innerHTML=COLS.map(c=>{if(c.ns)return `<th><input type="checkbox" class="ck" id="ckall" aria-label="Select all shown rooms" ${live()?'':'disabled'}></th>`;const s=c.k===S.sort;return `<th ${s?`aria-sort="${S.dir>0?'ascending':'descending'}"`:''}><button type="button" data-k="${c.k}">${c.l}<span class="ar">${s?(S.dir>0?'▲':'▼'):'↕'}</span></button></th>`}).join('');
  if($('ckall'))$('ckall').checked=rs.length>0&&rs.every(r=>sel.has(r.room));
  const row=r=>{const cm=comment(r);return `<tr class="r${sel.has(r.room)?' sel':''}${cm?' has':''}" tabindex="0" data-r="${r.room}">${COLS.map(c=>c.ns?`<td data-l=""><input type="checkbox" class="ck" data-ck="${r.room}" aria-label="Select room ${r.room}" ${sel.has(r.room)?'checked':''} ${live()?'':'disabled'}></td>`:`<td data-l="${esc(c.l)}">${c.h(r)}</td>`).join('')}</tr>${cm?`<tr class="cm"><td colspan="${COLS.length}">comment${cm}</td></tr>`:''}`};
- $('tb').innerHTML=rs.length?groups(rs).map(([k,g])=>(k?`<tr class="grp"><td colspan="${COLS.length}">${esc(k)}<small>${g.length} rooms · ${g.filter(r=>cur(r)==='Dirty').length} dirty</small></td></tr>`:'')+g.map(row).join('')).join(''):`<tr><td colspan="${COLS.length}" class="empty">${R.length?'No rooms match these filters.':'No report loaded yet. Press “Upload Clock PMS+ report” and choose the housekeeping PDF exported from Clock PMS+.'}</td></tr>`;
+ $('tb').innerHTML=rs.length?groups(rs).map(([k,g])=>(k?`<tr class="grp"><td colspan="${COLS.length}">${esc(k)}<small>${g.length} room${g.length===1?'':'s'} · ${g.filter(r=>cur(r)==='Dirty').length} dirty</small></td></tr>`:'')+g.map(row).join('')).join(''):`<tr><td colspan="${COLS.length}" class="empty">${R.length?'No rooms match these filters.':'No report loaded yet. Press “Upload Clock PMS+ report” and choose the housekeeping PDF exported from Clock PMS+.'}</td></tr>`;
  const d=tt(rs,'da','dc'),i=tt(rs,'ia','ic'),e=tt(rs,'ea','ec');
  $('tf').innerHTML=`<tr><td></td><td>Rooms:</td><td></td><td></td><td></td><td data-l="Departures">${d[0]}</td><td data-l="In Hotel">${i[0]}</td><td data-l="Expected">${e[0]}</td></tr><tr><td></td><td>Guests:</td><td></td><td></td><td></td><td data-l="Departures">${d[1]}</td><td data-l="In Hotel">${i[1]}</td><td data-l="Expected">${e[1]}</td></tr>`;
 }
 function drawMonitor(rs){
  const byR=[...rs].sort((a,b)=>a.room-b.room);let gs;if(S.grp)gs=groups(byR);else{const m=new Map();byR.forEach(r=>{m.has(sec(r))||m.set(sec(r),[]);m.get(sec(r)).push(r)});gs=[...m.entries()]}
- $('mon').innerHTML=rs.length?gs.map(([k,g])=>`<h2>${esc(k)}<small>${g.length} rooms · ${g.filter(r=>cur(r)==='Dirty').length} dirty · ${g.filter(r=>['Clean','Inspected'].includes(cur(r))).length} ready</small></h2><div class="tiles">${g.map(r=>{const a=asg(r),s=cur(r);
+ $('mon').innerHTML=rs.length?gs.map(([k,g])=>`<h2>${esc(k)}<small>${g.length} room${g.length===1?'':'s'} · ${g.filter(r=>cur(r)==='Dirty').length} dirty · ${g.filter(r=>['Clean','Inspected'].includes(cur(r))).length} ready</small></h2><div class="tiles">${g.map(r=>{const a=asg(r),s=cur(r);
   return `<button type="button" class="tl ${s.split(' ')[0]}${sel.has(r.room)?' sel':''}" data-r="${r.room}" aria-label="Room ${r.room}, ${s}${a?', '+esc(a.who):''}"><b>${r.room}<span class="occ">${r.da!=null?'<i class="D">OUT</i>':''}${r.ia!=null?'<i class="S">IN</i>':''}${r.ea!=null?'<i class="A">EXP</i>':''}</span></b><span class="st">${esc(s)}</span>${act(r)==='Stayover with linen change'?'<span class="act a1" style="justify-self:start">Linen change</span>':''}<span class="wh">${a?esc(a.who):'—'}</span>${r.instr||r.detail||r.note?'<span class="nt" aria-hidden="true">!</span>':''}</button>`}).join('')}</div>`).join(''):`<p class="empty">${R.length?'No rooms match these filters.':'No report loaded yet. Press “Upload Clock PMS+ report” and choose the housekeeping PDF exported from Clock PMS+.'}</p>`;
 }
 function floorList(){const m={};R.forEach(r=>{const x=(m[r.floor]=m[r.floor]||{f:r.floor,all:0,need:[]});x.all++;if(needs(r))x.need.push(r)});return Object.values(m).sort((a,b)=>a.f-b.f)}
