@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0f1317);--card:light-dark(#fff,#171c22);--ink:light-dark(#1d2633,#e7ebf0);--mute:light-dark(#667385,#93a0b0);--line:light-dark(#dfe4ea,#28303a);--head:light-dark(#f6f8fa,#1c222a);--bar:#1f2b38;--acc:#1f7a5a;--accT:light-dark(#e3f3ec,#12302a);--y:#f5b800;
 --dirty:#d64535;--dirtyT:light-dark(#fde8e6,#3b1714);--prog:#d98b00;--progT:light-dark(#fff3d6,#3a2c0c);--clean:#2f9e55;--cleanT:light-dark(#e6f5eb,#14301f);--insp:#2f6fd6;--inspT:light-dark(#e7effd,#152540);
 --dep:#e8833a;--stay:#3b78e7;--arr:#2f9e55}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light!important}:root[data-theme=dark]{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
@@ -103,12 +103,8 @@ th button{transition:color .15s}th button:hover{color:var(--ink)}
 </style>
 
 <script>
-/* day/night: a saved choice wins; with none, the device setting decides */
-(()=>{const r=document.documentElement;let p=null;try{p=localStorage.getItem('hk-theme')}catch(e){}
- if(p==='light'||p==='dark')r.dataset.theme=p;else p=null;
- window.hkTheme={get pref(){return p},set(m){p=m;try{m?localStorage.setItem('hk-theme',m):localStorage.removeItem('hk-theme')}catch(e){}if(m)r.dataset.theme=m}};
- new MutationObserver(()=>{if(p&&r.dataset.theme!==p)r.dataset.theme=p}).observe(r,{attributes:true,attributeFilter:['data-theme']});
-})();
+/* day/night: apply a saved choice before the page draws */
+(()=>{try{const m=localStorage.getItem('hk-theme');if(m==='light'||m==='dark'){const r=document.documentElement;r.dataset.theme=m;r.style.setProperty('color-scheme',m,'important')}}catch(e){}})();
 </script>
 <style>
 .dn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;position:relative;width:60px;height:32px;border-radius:99px;
@@ -965,11 +961,20 @@ document.addEventListener('pointerover',e=>{const li=e.target.closest?.('.pleg l
 </script>
 
 <script>
-(()=>{const b=document.getElementById('dn');if(!b||!window.hkTheme)return;const r=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
- const mode=()=>r.dataset.theme==='dark'||r.dataset.theme==='light'?r.dataset.theme:(mq.matches?'dark':'light');
- const sync=()=>{const n=mode()==='dark';b.setAttribute('aria-pressed',n);b.title=n?'Day mode':'Night mode';b.setAttribute('aria-label',n?'Switch to day mode':'Switch to night mode')};
- b.addEventListener('click',()=>{r.classList.add('tt');hkTheme.set(mode()==='dark'?'light':'dark');sync();clearTimeout(b._t);b._t=setTimeout(()=>r.classList.remove('tt'),450)});
- mq.addEventListener?.('change',sync);new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']});sync();
+/* day/night switch: self-contained, so it works even if the page was swapped in without its head script */
+(()=>{if(window.__dnInit)return;window.__dnInit=true;
+ const r=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+ let pref=null;try{const m=localStorage.getItem('hk-theme');if(m==='light'||m==='dark')pref=m}catch(e){}
+ const apply=()=>{if(!pref)return;if(r.dataset.theme!==pref)r.dataset.theme=pref;if(r.style.getPropertyValue('color-scheme')!==pref||r.style.getPropertyPriority('color-scheme')!=='important')r.style.setProperty('color-scheme',pref,'important')};
+ const mode=()=>pref||(r.dataset.theme==='dark'||r.dataset.theme==='light'?r.dataset.theme:(mq.matches?'dark':'light'));
+ const sync=()=>{const n=mode()==='dark';document.querySelectorAll('.dn').forEach(b=>{b.setAttribute('aria-pressed',n);b.title=n?'Day mode':'Night mode';b.setAttribute('aria-label',n?'Switch to day mode':'Switch to night mode')})};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dn');if(!b)return;e.preventDefault();
+  r.classList.add('tt');pref=mode()==='dark'?'light':'dark';try{localStorage.setItem('hk-theme',pref)}catch(err){}apply();sync();
+  clearTimeout(window.__dnT);window.__dnT=setTimeout(()=>r.classList.remove('tt'),450)});
+ new MutationObserver(()=>{apply();sync()}).observe(r,{attributes:true,attributeFilter:['data-theme','style']});
+ mq.addEventListener&&mq.addEventListener('change',sync);
+ apply();sync();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);
 })();
 </script>
 </body>
