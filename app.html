@@ -101,6 +101,34 @@ th button{transition:color .15s}th button:hover{color:var(--ink)}
 @keyframes pieIn{from{opacity:0;transform:rotate(-70deg) scale(.7)}}
 .enter .pie{animation:pieIn .7s var(--ease,ease) both}
 </style>
+
+<script>
+/* day/night: a saved choice wins; with none, the device setting decides */
+(()=>{const r=document.documentElement;let p=null;try{p=localStorage.getItem('hk-theme')}catch(e){}
+ if(p==='light'||p==='dark')r.dataset.theme=p;else p=null;
+ window.hkTheme={get pref(){return p},set(m){p=m;try{m?localStorage.setItem('hk-theme',m):localStorage.removeItem('hk-theme')}catch(e){}if(m)r.dataset.theme=m}};
+ new MutationObserver(()=>{if(p&&r.dataset.theme!==p)r.dataset.theme=p}).observe(r,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
+<style>
+.dn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;position:relative;width:60px;height:32px;border-radius:99px;
+ background:color-mix(in srgb,currentColor 14%,transparent);border:1px solid color-mix(in srgb,currentColor 28%,transparent);transition:background-color .3s,border-color .3s}
+.dn:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
+.dn:focus-visible{outline:2px solid #f5b800;outline-offset:2px}
+.dn .k{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#f5b800;color:#1f2b38;display:grid;place-items:center;box-shadow:0 1px 3px #0004;transition:transform .35s cubic-bezier(.2,.7,.2,1),background-color .35s}
+.dn svg{position:absolute;transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.dn .moon{opacity:0;transform:rotate(-90deg) scale(.5)}
+.dn[aria-pressed=true] .k{transform:translateX(28px);background:#dfe6ef}
+.dn[aria-pressed=true] .sun{opacity:0;transform:rotate(90deg) scale(.5)}
+.dn[aria-pressed=true] .moon{opacity:1;transform:none}
+.dn .stars{position:absolute;inset:0;pointer-events:none}
+.dn .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .3s .1s}
+.dn .stars i:nth-child(1){left:11px;top:9px}.dn .stars i:nth-child(2){left:18px;top:18px;width:2px;height:2px}.dn .stars i:nth-child(3){left:8px;top:20px;width:2px;height:2px}
+.dn[aria-pressed=true] .stars i{opacity:.7}
+:root.tt,:root.tt *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease!important}
+@media (prefers-reduced-motion:reduce){.dn .k,.dn svg{transition:none}:root.tt,:root.tt *{transition:none!important}}
+@media(max-width:760px){.abar .dn{order:1;margin-left:auto}.abar .tabs{order:2;flex-basis:100%;margin-left:0}}
+</style>
 </head>
 <body>
 
@@ -140,6 +168,7 @@ th button{transition:color .15s}th button:hover{color:var(--ink)}
     <button role="tab" data-tab="monitor" aria-selected="false">Live monitor</button>
     <button role="tab" data-tab="staff" aria-selected="false">Housekeepers</button>
   </nav>
+  <button type="button" class="dn" id="dn" aria-pressed="false" aria-label="Night mode" title="Night mode"><span class="stars" aria-hidden="true"><i></i><i></i><i></i></span><span class="k" aria-hidden="true"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5 8.6 8.6 0 1 0 20.5 14.6Z"/></svg></span></button>
 </div></div>
 <div class="crumb"><h1 id="ttl">Housekeeping report</h1><span class="rinfo" id="rinfo"></span><span class="sync" id="sync">Connecting…</span><div class="acts"><button type="button" class="fbtn" id="dlb1" hidden>Daily report (1 page)</button><button type="button" class="fbtn" id="dlb" hidden>Full report with task sheets</button><button type="button" class="fbtn pri" id="upb">Upload Clock PMS+ report</button><button type="button" class="fbtn" id="signin" hidden>Sign in with Google</button><button type="button" class="fbtn" id="signout" hidden>Sign out</button><input type="file" id="upf" accept="application/pdf,.pdf" hidden></div></div>
 <div class="hol" id="hol" hidden></div>
@@ -933,6 +962,15 @@ function stopData(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];db=null;lo
 
 <script>
 document.addEventListener('pointerover',e=>{const li=e.target.closest?.('.pleg li');document.querySelectorAll('.pie').forEach(s=>{s.classList.toggle('hasl',!!li);s.querySelectorAll('path').forEach((p,i)=>p.classList.toggle('hl',!!li&&+li.dataset.i===i))})});
+</script>
+
+<script>
+(()=>{const b=document.getElementById('dn');if(!b||!window.hkTheme)return;const r=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+ const mode=()=>r.dataset.theme==='dark'||r.dataset.theme==='light'?r.dataset.theme:(mq.matches?'dark':'light');
+ const sync=()=>{const n=mode()==='dark';b.setAttribute('aria-pressed',n);b.title=n?'Day mode':'Night mode';b.setAttribute('aria-label',n?'Switch to day mode':'Switch to night mode')};
+ b.addEventListener('click',()=>{r.classList.add('tt');hkTheme.set(mode()==='dark'?'light':'dark');sync();clearTimeout(b._t);b._t=setTimeout(()=>r.classList.remove('tt'),450)});
+ mq.addEventListener?.('change',sync);new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']});sync();
+})();
 </script>
 </body>
 </html>
