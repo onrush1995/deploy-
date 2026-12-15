@@ -2,7 +2,8 @@
 
 A housekeeping board for GreenStar Oulu that reads the **Clock PMS+ housekeeping report (PDF)**:
 
-- **Housekeeping report**, **Live monitor** and **Housekeepers** tabs, with filters, grouping and sorting
+- A landing page (`index.html`) explaining the board, and the board itself (`app.html`)
+- **Dashboard**, **Housekeeping report**, **Live monitor** and **Housekeepers** tabs, with filters, grouping and sorting
 - Activities per room: departure clean, stayover, stayover with linen change (every 4th night, skipped on Finnish public holidays), vacant dirty clean, arrival check
 - Housekeepers are assigned **floors, never individual rooms**. A floor can have one or two housekeepers; two share the whole floor. Auto-assign evens out the work (at most 2 floors per person, 2 people per floor, preferring as few shared floors as possible) and warns when someone's share is over 13 rooms
 - **Daily report (1 page)** and **Full report with task sheets** (one page per floor) as PDF downloads
@@ -15,6 +16,8 @@ Everything runs in the browser. The PDF is read on your own computer and is not 
 
 ## Daily use
 
+Open the board (`app.html`), then:
+
 1. Press **Upload Clock PMS+ report** and choose the day's housekeeping PDF. Check the preview (the totals should show ✓) and press **Load report**.
 2. Go to **Housekeepers** and give each floor one or two housekeepers (or press **Auto-assign floors**).
 3. Press **Daily report (1 page)** or **Full report with task sheets** and print.
@@ -22,7 +25,7 @@ Everything runs in the browser. The PDF is read on your own computer and is not 
 ## Turn on GitHub Pages
 **Repository → Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages` / `(root)` → Save.**
 
-The site will be at <https://onrush1995.github.io/deploy-/> after a minute or two.
+The site will be at <https://onrush1995.github.io/deploy-/> after a minute or two; the board itself is at <https://onrush1995.github.io/deploy-/app.html>.
 
 ## Optional: shared board with Firebase (later)
 When `firebase-config.js` holds real settings, the page loads Firebase, asks staff to sign in with Google, and everyone shares the same board.
@@ -36,8 +39,9 @@ When `firebase-config.js` holds real settings, the page loads Firebase, asks sta
 6. **Project settings (gear) → Your apps → Web (`</>`)** → register an app → copy the `firebaseConfig` values into [`firebase-config.js`](firebase-config.js) and commit.
 
 ## Code
-- `index.html`: the whole app (board, PDF reader, auto-assign, PDF reports); no build step
-- `src/clock-pms-parser.js`: the Clock PMS+ report reader on its own (same code as in `index.html`)
+- `index.html`: landing page with information
+- `app.html`: the whole app (dashboard, board, PDF reader, auto-assign, PDF reports); no build step
+- `src/clock-pms-parser.js`: the Clock PMS+ report reader on its own (same code as in `app.html`)
 - `tests/parser-test.js`: checks the reader against a report PDF: `npm install`, then `npm run test-parser -- path/to/report.pdf`
 - `firebase-config.js`, `firestore.rules`: optional shared storage (see above)
 
