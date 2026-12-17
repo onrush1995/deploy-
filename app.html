@@ -245,12 +245,13 @@ body.ed-on .empty{color:var(--mute);font-family:"Helvetica Neue",Helvetica,Inter
 <style>
 /* Editorial look on every tab: the board's own colour names, set to the reference's black, white, greys, red and yellow.
    Night (the default) is black; the day/night switch gives the same layout in white. */
-body.ed-on{--bg:#000;--card:#000;--ink:#fff;--mute:#8c8c8c;--line:#1c1c1c;--head:#0c0c0c;--soft:#2a2a2a;--bar:#000;--acc:#fff;--accT:rgba(255,255,255,.08);--y:#f5d90a;
- --dirty:#e5352a;--dirtyT:rgba(229,53,42,.14);--prog:#f5d90a;--progT:rgba(245,217,10,.07);--clean:#8c8c8c;--cleanT:transparent;--insp:#fff;--inspT:rgba(255,255,255,.06);
- --dep:#fff;--stay:#8c8c8c;--arr:#e5352a;--red:#e5352a;--ed-f:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif;
+body.ed-on{--bg:#080808;--card:#131111;--ink:#fff;--mute:#9a9899;--line:#221f20;--head:#131111;--soft:#2b2929;--bar:#080808;--acc:#fff;--accT:rgba(255,255,255,.07);--y:#f7d150;
+ --dirty:#dd4e2c;--dirtyT:rgba(221,78,44,.15);--prog:#f7d150;--progT:rgba(247,209,80,.08);--clean:#70c78c;--cleanT:rgba(112,199,140,.07);--insp:#fff;--inspT:rgba(255,255,255,.06);
+ --dep:#fff;--stay:#f7d150;--arr:#dd4e2c;--red:#dd4e2c;--green:#70c78c;--pg:#5c5a5b;--hatch:repeating-linear-gradient(135deg,#1c1a1b 0 3px,#2c2a2b 3px 6px);--ed-f:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif;
  background:var(--bg);color:var(--ink);font-family:var(--ed-f)}
-:root[data-theme=light] body.ed-on{--bg:#fff;--card:#fff;--ink:#0a0a0a;--mute:#6b6b6b;--line:#e8e8e8;--head:#f6f6f6;--soft:#dedede;--bar:#fff;--acc:#0a0a0a;--accT:rgba(0,0,0,.05);--y:#c99700;
- --prog:#c99700;--progT:rgba(201,151,0,.09);--clean:#9a9a9a;--insp:#0a0a0a;--inspT:rgba(0,0,0,.05);--dep:#0a0a0a;--stay:#9a9a9a}
+:root[data-theme=light] body.ed-on{--bg:#fff;--card:#f6f5f5;--ink:#0b0b0b;--mute:#6b6969;--line:#e9e7e7;--head:#f6f5f5;--soft:#dddada;--bar:#fff;--acc:#0b0b0b;--accT:rgba(0,0,0,.05);--y:#c99a12;
+ --dirty:#d4461f;--dirtyT:rgba(212,70,31,.1);--prog:#e7b929;--progT:rgba(231,185,41,.1);--clean:#3f9e63;--cleanT:rgba(63,158,99,.07);--insp:#0b0b0b;--inspT:rgba(0,0,0,.05);
+ --dep:#0b0b0b;--stay:#e7b929;--arr:#d4461f;--red:#d4461f;--green:#3f9e63;--pg:#b8b5b5;--hatch:repeating-linear-gradient(135deg,#f1efef 0 3px,#e3e0e0 3px 6px)}
 body.ed-on option{background:var(--bg);color:var(--ink)}
 /* app bar */
 body.ed-on .app{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
@@ -412,6 +413,12 @@ body.ed-on .lg .occ i{font-size:10px;line-height:15px;padding:0 5px;letter-spaci
 .ed .pleg>li>b{font-size:16px;font-weight:600;text-align:right}
 .enter .ed .pbar b{animation:grow 1s cubic-bezier(.2,.7,.2,1) .35s both;transform-origin:left center}
 @media(max-width:560px){.ed .piew{grid-template-columns:minmax(0,1fr)}.ed .pie.ring{max-width:200px;margin:0 auto}}
+
+/* palette from the reference: striped texture for the empty part of bars */
+.ed .sbar.ed-line,.ed .track.ed-bg,body.ed-on .bar,.ed .pbar{background:var(--hatch)}
+.ed .pbar{height:5px}
+.ed .sbar.ed-line{height:10px}
+body.ed-on .sbar{background:var(--hatch)}
 /* header actions as clear buttons */
 body.ed-on .crumb{align-items:center;grid-template-columns:minmax(120px,.6fr) minmax(0,1fr) auto}
 @media(max-width:1180px) and (min-width:901px){body.ed-on .crumb{grid-template-columns:minmax(0,1fr) auto}body.ed-on .crumb h1{grid-column:1;grid-row:1}body.ed-on .crumb .rinfo{grid-column:1;grid-row:2}body.ed-on .crumb .sync{grid-column:1;grid-row:3}body.ed-on .crumb .acts{grid-column:2;grid-row:1/span 3}}
@@ -773,11 +780,11 @@ function drawDash(){
  const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
  const lead=`${esc(longD)}. ${turnR.length?`${pl(turnR.length,'turnover')} first, then the other ${pl(dep-turnR.length,'departure')}`:pl(dep,'departure')}${lin?` and ${pl(lin,'linen change')}`:''}.${HOLIDAY?` ${esc(HOLIDAY)}: stayovers are not cleaned.`:''}`;
  const note=`${R.length} rooms in the report, <b>${occT} occupied tonight</b>. ${pl(arr,'arrival')} expected with ${pl(gst,'guest')}. <b>${pl(dirtyN,'room')} dirty now.</b> ${done} done, ${ip} in progress, ${todo} not started; ${una?`<b>${pl(una,'room')} on floors with nobody yet.</b>`:'every floor has a housekeeper.'}`;
- const E={dep:'var(--ink)',lin:'var(--mute)',dirty:'var(--red)',done:'var(--ink)',ip:'var(--y)',todo:'var(--soft)'};
+ const E={dep:'var(--ink)',lin:'var(--y)',dirty:'var(--red)',done:'var(--green)',ip:'var(--y)',todo:'transparent'};
  const flR=fl.map(x=>{const d=x.need.filter(r=>r.da!=null).length,l=x.need.filter(r=>act(r)==='Stayover with linen change').length,k=x.need.length-d-l,who=flHK(x.f).map(hkName).join(' + ');
   return `<li><span class="ed-n">Floor ${x.f}</span><span class="ed-w">${who?esc(who):'<em>Nobody yet</em>'}</span><span class="ed-bar"><span class="track" style="width:${x.need.length/mx*100}%" role="img" aria-label="Floor ${x.f}: ${d} departures, ${l} linen changes, ${k} dirty">${seg(d,x.need.length||1,E.dep,'Departures')}${seg(l,x.need.length||1,E.lin,'Linen changes')}${seg(k,x.need.length||1,E.dirty,'Dirty rooms')}</span></span><b>${x.need.length}</b></li>`}).join('');
  const hkR=ppl.map(({h,rs,fls,dn,p})=>`<li><span class="ed-n">${esc(h.name)}</span><span class="ed-w">${fls.length?'Floor'+(fls.length>1?'s ':' ')+fls.join(', '):'No floor yet'}${fls.some(f=>flHK(f).length>1)?' (shared)':''}</span><span class="ed-bar"><span class="track ed-bg" style="width:${rs.length/pmx*100}%" role="img" aria-label="${esc(h.name)}: ${dn} done, ${p} in progress of ${rs.length}">${seg(dn,rs.length||1,E.done,'Done')}${seg(p,rs.length||1,E.ip,'In progress')}</span></span><b>${dn}<small>/${rs.length}</small></b></li>`).join('');
- const EO={'Departure':'var(--ink)','Departure + Arrival':'var(--red)','Stayover':'#6f6f6f','Arrival':'#a6a6a6','Vacant':'var(--soft)'};
+ const EO={'Departure':'var(--ink)','Departure + Arrival':'var(--red)','Stayover':'var(--pg)','Arrival':'var(--y)','Vacant':'url(#hatch)'},SW=(o,c)=>o==='Vacant'?'var(--hatch)':(EO[o]||c);
  const pieE=pie.replace(/fill="([^"]+)" data-tip="([^:"]+):/g,(m,c,o)=>`fill="${EO[o.replace(/&amp;/g,'&')]||c}" data-tip="${o}:`);
  const ringP=(()=>{const tot=occ.reduce((s,x)=>s+x[2],0)||1,R1=88,R0=62,g=.028,pt=(rad,t)=>(90+rad*Math.cos(t)).toFixed(2)+' '+(90+rad*Math.sin(t)).toFixed(2);let a=-Math.PI/2;
   return occ.map(([o,c,n],k)=>{const sw=n/tot*2*Math.PI;let a0=a,a1=a+sw;a=a1;if(!n)return'';
@@ -791,13 +798,13 @@ function drawDash(){
   <div class="dk ed-figs">${kp.map(([v,l,s])=>`<div><span>${l}</span><b>${v}</b>${s?`<small>${esc(s)}</small>`:''}</div>`).join('')}</div>
   <p class="ed-sec">Cleaning progress <i>↓</i></p>
   <div class="ed-prog"><div class="ed-pct"><b>${pct(done)}</b><span>%</span></div><div><div class="sbar ed-line" role="img" aria-label="${done} done, ${ip} in progress, ${todo} not started">${seg(done,tc.length||1,E.done,'Done')}${seg(ip,tc.length||1,E.ip,'In progress')}${seg(todo,tc.length||1,E.todo,'Not started')}</div>
-   <p class="ed-key"><span><i style="background:${E.done}"></i>Done or inspected <b>${done}</b></span><span><i style="background:${E.ip}"></i>In progress <b>${ip}</b></span><span><i style="background:var(--soft)"></i>Not started <b>${todo}</b></span></p></div></div>
+   <p class="ed-key"><span><i style="background:${E.done}"></i>Done or inspected <b>${done}</b></span><span><i style="background:${E.ip}"></i>In progress <b>${ip}</b></span><span><i style="background:var(--hatch)"></i>Not started <b>${todo}</b></span></p></div></div>
   <div class="ed-two">
    <section><p class="ed-sec">Work by floor <i>↓</i></p><p class="ed-key"><span><i style="background:${E.dep}"></i>Departure</span><span><i style="background:${E.lin}"></i>Linen change</span><span><i style="background:${E.dirty}"></i>Dirty room</span></p><ul class="ed-rows">${flR}</ul></section>
-   <section><p class="ed-sec">Housekeepers <i>↓</i></p><p class="ed-key"><span><i style="background:${E.done}"></i>Done</span><span><i style="background:${E.ip}"></i>In progress</span><span><i style="background:var(--soft)"></i>Not started</span></p>${hkR?`<ul class="ed-rows">${hkR}</ul>`:'<p class="ed-empty">Add housekeepers in the Housekeepers tab.</p>'}</section>
+   <section><p class="ed-sec">Housekeepers <i>↓</i></p><p class="ed-key"><span><i style="background:${E.done}"></i>Done</span><span><i style="background:${E.ip}"></i>In progress</span><span><i style="background:var(--hatch)"></i>Not started</span></p>${hkR?`<ul class="ed-rows">${hkR}</ul>`:'<p class="ed-empty">Add housekeepers in the Housekeepers tab.</p>'}</section>
   </div>
   <div class="ed-two">
-   <section><p class="ed-sec">Rooms today <i>↓</i></p><div class="piew"><svg class="pie ring" viewBox="0 0 180 180" role="img" aria-label="Rooms today: ${occ.map(x=>esc(x[0])+' '+x[2]).join(', ')}"><g>${ringP}</g><text class="pc-n" x="90" y="94" text-anchor="middle" data-t="${R.length}">${R.length}</text><text class="pc-l" x="90" y="114" text-anchor="middle" data-t="rooms in the report">rooms in the report</text></svg><ul class="pleg">${occ.map(([o,c,n],i)=>`<li data-i="${i}" data-n="${n}" data-l="${esc(o)} · ${Math.round(n/(R.length||1)*100)}%"><i style="background:${EO[o]||c}"></i><span>${esc(o)}</span><span class="pbar" aria-hidden="true"><b style="width:${n/(Math.max(...occ.map(x=>x[2]))||1)*100}%;background:${o==='Vacant'?'var(--mute)':(EO[o]||c)}"></b></span><b>${n}</b><small>${Math.round(n/(R.length||1)*100)}%</small></li>`).join('')}</ul></div></section>
+   <section><p class="ed-sec">Rooms today <i>↓</i></p><div class="piew"><svg class="pie ring" viewBox="0 0 180 180" role="img" aria-label="Rooms today: ${occ.map(x=>esc(x[0])+' '+x[2]).join(', ')}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--soft)"/><rect width="3" height="6" fill="var(--line)"/></pattern></defs><g>${ringP}</g><text class="pc-n" x="90" y="94" text-anchor="middle" data-t="${R.length}">${R.length}</text><text class="pc-l" x="90" y="114" text-anchor="middle" data-t="rooms in the report">rooms in the report</text></svg><ul class="pleg">${occ.map(([o,c,n],i)=>`<li data-i="${i}" data-n="${n}" data-l="${esc(o)} · ${Math.round(n/(R.length||1)*100)}%"><i style="background:${SW(o,c)}"></i><span>${esc(o)}</span><span class="pbar" aria-hidden="true"><b style="width:${n/(Math.max(...occ.map(x=>x[2]))||1)*100}%;background:${o==='Vacant'?'var(--mute)':SW(o,c)}"></b></span><b>${n}</b><small>${Math.round(n/(R.length||1)*100)}%</small></li>`).join('')}</ul></div></section>
    <section><p class="ed-sec">Priority rooms <i>↓</i></p>${pri.length?`<ul class="ed-pri">${pri.slice(0,8).map(r=>`<li><button type="button" data-r="${r.room}"><b>${r.room}</b><span>${r.da!=null&&r.ea!=null?'Turnover: clean first':esc(act(r))}${r.instr?' · '+esc(r.instr):''}${r.detail?' · '+esc(r.detail):''}<small>${esc(asg(r)?.who||'Floor not assigned')} · ${esc(stOf(r))}</small></span></button></li>`).join('')}</ul>${pri.length>8?`<p class="ed-empty">and ${pri.length-8} more in the Housekeeping report</p>`:''}`:'<p class="ed-empty">Nothing urgent open.</p>'}</section>
   </div>
  </article>`;
