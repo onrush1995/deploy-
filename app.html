@@ -419,6 +419,21 @@ body.ed-on .lg .occ i{font-size:10px;line-height:15px;padding:0 5px;letter-spaci
 .ed .pbar{height:5px}
 .ed .sbar.ed-line{height:10px}
 body.ed-on .sbar{background:var(--hatch)}
+
+/* green #70c78c for everything finished or going well */
+.ed .dk.ed-figs>div:nth-child(3) b{color:var(--green)!important}
+.ed .dk.ed-figs>div:nth-child(4) b{color:var(--y)!important}
+.ed .dk.ed-figs>div:nth-child(6) b{color:var(--red)!important}
+.ed-pct b{color:var(--green)}
+.ed-two>section:nth-child(2) .ed-rows>li>b{color:var(--green)}
+.ed-two>section:nth-child(2) .ed-rows>li>b small{color:var(--mute)}
+body.ed-on .crumb .sync.ok::before{background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+body.ed-on .tl.Clean{background:var(--cleanT)}
+body.ed-on .steps button[data-ts="In progress"][aria-pressed=true]{background:var(--y);border-color:var(--y);color:#111}
+body.ed-on .steps button[data-ts="Done"][aria-pressed=true]{background:var(--green);border-color:var(--green);color:#0b1a10}
+body.ed-on .steps button[data-ts="Done"]:hover:not(:disabled):not([aria-pressed=true]){border-color:var(--green);color:var(--green)}
+body.ed-on .mok.good{color:var(--green);border-color:var(--green);background:var(--cleanT)}
+body.ed-on .ch.c-Clean{border-color:color-mix(in srgb,var(--green) 45%,transparent)}
 /* header actions as clear buttons */
 body.ed-on .crumb{align-items:center;grid-template-columns:minmax(120px,.6fr) minmax(0,1fr) auto}
 @media(max-width:1180px) and (min-width:901px){body.ed-on .crumb{grid-template-columns:minmax(0,1fr) auto}body.ed-on .crumb h1{grid-column:1;grid-row:1}body.ed-on .crumb .rinfo{grid-column:1;grid-row:2}body.ed-on .crumb .sync{grid-column:1;grid-row:3}body.ed-on .crumb .acts{grid-column:2;grid-row:1/span 3}}
