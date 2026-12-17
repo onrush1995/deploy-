@@ -38,8 +38,8 @@
 <style>
 /* Editorial landing page, same design as the board: black page, huge white type, red full stop, small grey notes, thin rules, yellow arrows.
    Night (black) is the default; the day/night switch gives the same layout in white. */
-:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#8c8c8c;--line:#1c1c1c;--head:#0c0c0c;--soft:#2a2a2a;--red:#e5352a;--y:#f5d90a;--f:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif}
-:root[data-theme=light]{color-scheme:light!important;--bg:#fff;--ink:#0a0a0a;--mute:#6b6b6b;--line:#e8e8e8;--head:#f6f6f6;--soft:#dedede;--y:#c99700}
+:root{color-scheme:dark;--bg:#080808;--ink:#fff;--mute:#9a9899;--line:#221f20;--head:#131111;--soft:#2b2929;--red:#dd4e2c;--y:#f7d150;--green:#70c78c;--hatch:repeating-linear-gradient(135deg,#1c1a1b 0 3px,#2c2a2b 3px 6px);--f:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light!important;--bg:#fff;--ink:#0b0b0b;--mute:#6b6969;--line:#e9e7e7;--head:#f6f5f5;--soft:#dddada;--red:#d4461f;--y:#c99a12;--green:#3f9e63;--hatch:repeating-linear-gradient(135deg,#f1efef 0 3px,#e3e0e0 3px 6px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -116,7 +116,7 @@ section{padding:clamp(64px,11vh,120px) 0 0}
 .fl li{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:4px 20px;padding:13px 0;border-bottom:1px solid var(--line);transition:background-color .2s}
 .fl li:hover{background:var(--head)}
 .fl .n{font-size:19px}.fl .n small{display:block;font-size:13px;color:var(--mute)}
-.fl .t{display:flex;gap:2px;height:6px}
+.fl .t{display:flex;gap:2px;height:8px}
 .fl .t i{display:block}
 .fl b{text-align:right;font-size:26px;font-weight:600;letter-spacing:-.03em}
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:16px 0 0;font-size:13px;color:var(--mute)}
@@ -134,12 +134,12 @@ section{padding:clamp(64px,11vh,120px) 0 0}
     <div><span>Dirty now</span><b>6</b><small>after checkout</small></div>
   </div>
   <ul class="fl" aria-label="Work by floor">
-    <li><span class="n">Floor 2<small>Kamran</small></span><span class="t" style="width:60%"><i style="flex:7;background:var(--ink)"></i><i style="flex:1;background:var(--mute)"></i><i style="flex:1;background:var(--red)"></i></span><b>9</b></li>
-    <li><span class="n">Floor 3<small>Maria</small></span><span class="t" style="width:67%"><i style="flex:4;background:var(--ink)"></i><i style="flex:1;background:var(--mute)"></i><i style="flex:5;background:var(--red)"></i></span><b>10</b></li>
+    <li><span class="n">Floor 2<small>Kamran</small></span><span class="t" style="width:60%"><i style="flex:7;background:var(--ink)"></i><i style="flex:1;background:var(--y)"></i><i style="flex:1;background:var(--red)"></i></span><b>9</b></li>
+    <li><span class="n">Floor 3<small>Maria</small></span><span class="t" style="width:67%"><i style="flex:4;background:var(--ink)"></i><i style="flex:1;background:var(--y)"></i><i style="flex:5;background:var(--red)"></i></span><b>10</b></li>
     <li><span class="n">Floors 4 and 5<small>Bino</small></span><span class="t" style="width:67%"><i style="flex:8;background:var(--ink)"></i><i style="flex:2;background:var(--red)"></i></span><b>10</b></li>
-    <li><span class="n">Floor 6<small>Shams + Dilshan</small></span><span class="t" style="width:100%"><i style="flex:12;background:var(--ink)"></i><i style="flex:1;background:var(--mute)"></i><i style="flex:2;background:var(--red)"></i></span><b>15</b></li>
+    <li><span class="n">Floor 6<small>Shams + Dilshan</small></span><span class="t" style="width:100%"><i style="flex:12;background:var(--ink)"></i><i style="flex:1;background:var(--y)"></i><i style="flex:2;background:var(--red)"></i></span><b>15</b></li>
   </ul>
-  <p class="key"><span><i style="background:var(--ink)"></i>Departure</span><span><i style="background:var(--mute)"></i>Linen change</span><span><i style="background:var(--red)"></i>Dirty room</span></p>
+  <p class="key"><span><i style="background:var(--ink)"></i>Departure</span><span><i style="background:var(--y)"></i>Linen change</span><span><i style="background:var(--red)"></i>Dirty room</span></p>
   <p class="tag">Example figures.</p>
 </div></section>
 
@@ -199,9 +199,9 @@ section{padding:clamp(64px,11vh,120px) 0 0}
   <p class="sec" id="ru-h">Which rooms get cleaned today <i>↓</i></p>
   <ul class="rules">
     <li><span class="c"><i style="background:var(--ink)"></i>Guest departs</span><p><b>Departure clean.</b> If a new guest arrives the same day it is a <b>turnover</b>: clean first.</p></li>
-    <li><span class="c"><i style="background:var(--mute)"></i>Stay-over, night 4, 8, 12…</span><p><b>Stayover with linen change.</b> On Finnish public holidays these rooms are not cleaned.</p></li>
+    <li><span class="c"><i style="background:var(--y)"></i>Stay-over, night 4, 8, 12…</span><p><b>Stayover with linen change.</b> On Finnish public holidays these rooms are not cleaned.</p></li>
     <li><span class="c"><i style="background:var(--red)"></i>Marked dirty</span><p><b>Dirty room clean</b>, for example after a checkout discrepancy or room change.</p></li>
-    <li><span class="c"><i style="background:var(--soft)"></i>Other stay-overs, clean rooms</span><p>No task today. They still appear on the floor sheets.</p></li>
+    <li><span class="c"><i style="background:var(--hatch)"></i>Other stay-overs, clean rooms</span><p>No task today. They still appear on the floor sheets.</p></li>
   </ul>
   <div class="share">
     <h3>How floors are shared</h3>
