@@ -395,6 +395,23 @@ body.ed-on .lg .lgi{display:inline-flex;align-items:center;gap:8px}
 body.ed-on .lg .occ i{font-size:10px;line-height:15px;padding:0 5px;letter-spacing:.02em}
 @media(max-width:1279px){body.ed-on .fbar{grid-template-columns:repeat(4,minmax(0,1fr))}body.ed-on .fbar .f:first-child{grid-column:span 2}}
 @media(max-width:760px){body.ed-on .fbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}body.ed-on .fbar .f:first-child,body.ed-on .fbar #reset{grid-column:1/-1}body.ed-on .sumrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.ed-on .sum{flex:none}body.ed-on .lg .lgsep{display:none}}
+
+/* rooms today: ring with the total in the middle, list with share bars */
+.ed .piew{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr);gap:20px 40px;align-items:center;margin-top:22px}
+.ed .pie.ring{width:100%;height:auto;max-width:220px;margin:0;overflow:visible}
+.ed .pie.ring path{stroke:none}
+.ed .pc-n{font:700 44px var(--ed-f);fill:var(--ink);letter-spacing:-.045em;transition:opacity .2s}
+.ed .pc-l{font:400 10.5px var(--ed-f);fill:var(--mute)}
+.ed .pleg{border-top:1px solid var(--line);gap:0}
+.ed .pleg li{grid-template-columns:10px minmax(0,1.25fr) minmax(40px,1fr) 2.2em 2.6em;gap:12px;padding:11px 2px;cursor:default}
+.ed .pleg li:hover,.ed .pleg li.on{background:var(--head)}
+.ed .pleg i{width:10px;height:10px}
+.ed .pleg li:last-child i{box-shadow:inset 0 0 0 1px var(--mute)}
+.ed .pbar{height:3px;background:var(--line);display:block}
+.ed .pbar b{display:block;height:100%;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.ed .pleg>li>b{font-size:16px;font-weight:600;text-align:right}
+.enter .ed .pbar b{animation:grow 1s cubic-bezier(.2,.7,.2,1) .35s both;transform-origin:left center}
+@media(max-width:560px){.ed .piew{grid-template-columns:minmax(0,1fr)}.ed .pie.ring{max-width:200px;margin:0 auto}}
 /* header actions as clear buttons */
 body.ed-on .crumb{align-items:center;grid-template-columns:minmax(120px,.6fr) minmax(0,1fr) auto}
 @media(max-width:1180px) and (min-width:901px){body.ed-on .crumb{grid-template-columns:minmax(0,1fr) auto}body.ed-on .crumb h1{grid-column:1;grid-row:1}body.ed-on .crumb .rinfo{grid-column:1;grid-row:2}body.ed-on .crumb .sync{grid-column:1;grid-row:3}body.ed-on .crumb .acts{grid-column:2;grid-row:1/span 3}}
@@ -762,6 +779,10 @@ function drawDash(){
  const hkR=ppl.map(({h,rs,fls,dn,p})=>`<li><span class="ed-n">${esc(h.name)}</span><span class="ed-w">${fls.length?'Floor'+(fls.length>1?'s ':' ')+fls.join(', '):'No floor yet'}${fls.some(f=>flHK(f).length>1)?' (shared)':''}</span><span class="ed-bar"><span class="track ed-bg" style="width:${rs.length/pmx*100}%" role="img" aria-label="${esc(h.name)}: ${dn} done, ${p} in progress of ${rs.length}">${seg(dn,rs.length||1,E.done,'Done')}${seg(p,rs.length||1,E.ip,'In progress')}</span></span><b>${dn}<small>/${rs.length}</small></b></li>`).join('');
  const EO={'Departure':'var(--ink)','Departure + Arrival':'var(--red)','Stayover':'#6f6f6f','Arrival':'#a6a6a6','Vacant':'var(--soft)'};
  const pieE=pie.replace(/fill="([^"]+)" data-tip="([^:"]+):/g,(m,c,o)=>`fill="${EO[o.replace(/&amp;/g,'&')]||c}" data-tip="${o}:`);
+ const ringP=(()=>{const tot=occ.reduce((s,x)=>s+x[2],0)||1,R1=88,R0=62,g=.028,pt=(rad,t)=>(90+rad*Math.cos(t)).toFixed(2)+' '+(90+rad*Math.sin(t)).toFixed(2);let a=-Math.PI/2;
+  return occ.map(([o,c,n],k)=>{const sw=n/tot*2*Math.PI;let a0=a,a1=a+sw;a=a1;if(!n)return'';
+   if(sw>=2*Math.PI-1e-6){a1=a0+2*Math.PI-1e-4}else if(sw>3*g){a0+=g/2;a1-=g/2}
+   const L=a1-a0>Math.PI?1:0;return `<path d="M${pt(R1,a0)}A${R1} ${R1} 0 ${L} 1 ${pt(R1,a1)}L${pt(R0,a1)}A${R0} ${R0} 0 ${L} 0 ${pt(R0,a0)}Z" fill="${EO[o]||c}" data-i="${k}" data-tip="${esc(o)}: ${n}"/>`}).join('')})();
  $('dash').innerHTML=`
  <article class="ed">
   <h2 class="ed-h1">${big}</h2>
@@ -776,7 +797,7 @@ function drawDash(){
    <section><p class="ed-sec">Housekeepers <i>↓</i></p><p class="ed-key"><span><i style="background:${E.done}"></i>Done</span><span><i style="background:${E.ip}"></i>In progress</span><span><i style="background:var(--soft)"></i>Not started</span></p>${hkR?`<ul class="ed-rows">${hkR}</ul>`:'<p class="ed-empty">Add housekeepers in the Housekeepers tab.</p>'}</section>
   </div>
   <div class="ed-two">
-   <section><p class="ed-sec">Rooms today <i>↓</i></p><div class="piew"><svg class="pie" viewBox="0 0 180 180" role="img" aria-label="Rooms today: ${occ.map(x=>esc(x[0])+' '+x[2]).join(', ')}"><g>${pieE}</g></svg><ul class="pleg">${occ.map(([o,c,n],i)=>`<li data-i="${i}"><i style="background:${EO[o]||c}"></i><span>${esc(o)}</span><b>${n}</b><small>${Math.round(n/(R.length||1)*100)}%</small></li>`).join('')}</ul></div></section>
+   <section><p class="ed-sec">Rooms today <i>↓</i></p><div class="piew"><svg class="pie ring" viewBox="0 0 180 180" role="img" aria-label="Rooms today: ${occ.map(x=>esc(x[0])+' '+x[2]).join(', ')}"><g>${ringP}</g><text class="pc-n" x="90" y="94" text-anchor="middle" data-t="${R.length}">${R.length}</text><text class="pc-l" x="90" y="114" text-anchor="middle" data-t="rooms in the report">rooms in the report</text></svg><ul class="pleg">${occ.map(([o,c,n],i)=>`<li data-i="${i}" data-n="${n}" data-l="${esc(o)} · ${Math.round(n/(R.length||1)*100)}%"><i style="background:${EO[o]||c}"></i><span>${esc(o)}</span><span class="pbar" aria-hidden="true"><b style="width:${n/(Math.max(...occ.map(x=>x[2]))||1)*100}%;background:${o==='Vacant'?'var(--mute)':(EO[o]||c)}"></b></span><b>${n}</b><small>${Math.round(n/(R.length||1)*100)}%</small></li>`).join('')}</ul></div></section>
    <section><p class="ed-sec">Priority rooms <i>↓</i></p>${pri.length?`<ul class="ed-pri">${pri.slice(0,8).map(r=>`<li><button type="button" data-r="${r.room}"><b>${r.room}</b><span>${r.da!=null&&r.ea!=null?'Turnover: clean first':esc(act(r))}${r.instr?' · '+esc(r.instr):''}${r.detail?' · '+esc(r.detail):''}<small>${esc(asg(r)?.who||'Floor not assigned')} · ${esc(stOf(r))}</small></span></button></li>`).join('')}</ul>${pri.length>8?`<p class="ed-empty">and ${pri.length-8} more in the Housekeeping report</p>`:''}`:'<p class="ed-empty">Nothing urgent open.</p>'}</section>
   </div>
  </article>`;
@@ -1286,7 +1307,15 @@ function stopData(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];db=null;lo
 </script>
 
 <script>
-document.addEventListener('pointerover',e=>{const li=e.target.closest?.('.pleg li');document.querySelectorAll('.pie').forEach(s=>{s.classList.toggle('hasl',!!li);s.querySelectorAll('path').forEach((p,i)=>p.classList.toggle('hl',!!li&&+li.dataset.i===i))})});
+document.addEventListener('pointerover',e=>{
+ /* pointing at a list row or a slice highlights both and shows that group in the middle of the ring */
+ const li=e.target.closest?.('.pleg li'),sl=e.target.closest?.('.pie path');
+ document.querySelectorAll('.piew').forEach(w=>{const s=w.querySelector('.pie'),ps=s?[...s.querySelectorAll('path')]:[],lis=[...w.querySelectorAll('.pleg li')];
+  let i=-1;if(li&&w.contains(li))i=+li.dataset.i;else if(sl&&s&&s.contains(sl))i=+(sl.dataset.i??-1);
+  if(s){s.classList.toggle('hasl',i>=0);ps.forEach(p=>p.classList.toggle('hl',+p.dataset.i===i))}
+  lis.forEach(x=>x.classList.toggle('on',+x.dataset.i===i));
+  const n=s&&s.querySelector('.pc-n'),l=s&&s.querySelector('.pc-l'),r=lis.find(x=>+x.dataset.i===i);
+  if(n&&l){n.textContent=r?r.dataset.n:n.dataset.t;l.textContent=r?r.dataset.l:l.dataset.t}})});
 </script>
 
 <script>
