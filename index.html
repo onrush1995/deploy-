@@ -107,42 +107,94 @@ section{padding:clamp(64px,11vh,120px) 0 0}
 </div></div>
 
 <style>
+#example{--insp:var(--green);--clean:color-mix(in srgb,var(--green) 48%,var(--bg));--prog:var(--y);--dirty:color-mix(in srgb,var(--ink) 22%,var(--bg))}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
 .figs div{display:grid;gap:6px;padding:22px 20px 26px 0;border-bottom:1px solid var(--line)}
 .figs span,.figs small{font-size:13px;color:var(--mute)}
 .figs b{font-size:clamp(44px,5vw,76px);font-weight:600;letter-spacing:-.04em;line-height:1}
 .figs div:first-child b::after{content:".";color:var(--red)}
-.figs div:nth-child(2) b{color:var(--green)}.figs div:nth-child(4) b{color:var(--red)}
-.fl{list-style:none;margin:34px 0 0;padding:0;border-top:1px solid var(--line)}
-.fl li{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:4px 20px;padding:13px 0;border-bottom:1px solid var(--line);transition:background-color .2s}
-.fl li:hover{background:var(--head)}
+.figs div:nth-child(2) b{color:var(--green)}.figs div:nth-child(3) b{color:var(--red)}
+#example .t{display:flex;gap:2px;height:8px}
+#example .t i{display:block;transition:opacity .2s}
+#example .t .s-insp{background:var(--insp)}#example .t .s-clean{background:var(--clean)}#example .t .s-prog{background:var(--prog)}#example .t .s-dirty{background:var(--dirty)}
+.ex-prog{margin-top:30px}
+.ex-prog .t{height:12px}
+.key{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;font-size:13px;color:var(--mute)}
+.key button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--mute);font:inherit;cursor:pointer;transition:border-color .2s,color .2s}
+.key button:hover{color:var(--ink);border-color:var(--soft)}
+.key button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.key button b{font-weight:600;color:var(--ink)}
+.key i{width:10px;height:10px;display:inline-block;border-radius:2px}
+.pri-h{margin:clamp(40px,6vh,60px) 0 0;font-size:15px}.pri-h i{font-style:normal;color:var(--y)}
+.pri{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--line)}
+.pri li{display:grid;gap:2px;padding:14px 16px 16px 0;border-bottom:1px solid var(--line)}
+.pri b{font-size:26px;font-weight:600;letter-spacing:-.03em}
+.pri span{font-size:13px;color:var(--mute)}
+.st{display:inline-flex;align-items:center;gap:7px;color:var(--ink)!important}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dirty)}
+.st.s-prog::before{background:var(--prog)}
+.fl{list-style:none;margin:clamp(40px,6vh,60px) 0 0;padding:0;border-top:1px solid var(--line)}
+.fl>li{border-bottom:1px solid var(--line)}
+.fl summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:170px minmax(0,1fr) 92px 14px;align-items:center;gap:4px 20px;padding:14px 0;transition:background-color .2s}
+.fl summary::-webkit-details-marker{display:none}
+.fl summary:hover{background:var(--head)}
 .fl .n{font-size:19px}.fl .n small{display:block;font-size:13px;color:var(--mute)}
-.fl .t{display:flex;gap:2px;height:8px}
-.fl .t i{display:block}
-.fl b{text-align:right;font-size:26px;font-weight:600;letter-spacing:-.03em}
-.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:16px 0 0;font-size:13px;color:var(--mute)}
-.key span{display:inline-flex;align-items:center;gap:8px}.key i{width:10px;height:10px;display:inline-block}
-.tag{margin:14px 0 0;font-size:13px;color:var(--mute)}
-@media(max-width:820px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.fl li{grid-template-columns:minmax(0,1fr) 48px}.fl .t{grid-column:1/-1;grid-row:2}}
+.fl .bar{display:grid;gap:8px}.fl .bar small{font-size:13px;color:var(--mute)}.fl .bar em{font-style:normal;color:var(--red)}
+.fl summary>b{text-align:right;font-size:26px;font-weight:600;letter-spacing:-.03em}.fl summary>b span{font-weight:400;color:var(--mute)}
+.chev{width:9px;height:9px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .25s}
+.fl details[open] .chev{transform:rotate(225deg) translateX(-3px)}
+.tiles{list-style:none;margin:0;padding:6px 0 24px 190px;display:flex;flex-wrap:wrap;gap:10px}
+.tl{width:84px;height:54px;display:grid;align-content:center;gap:1px;padding:0 10px;border-radius:6px;transition:opacity .2s}
+.tl b{font-size:15px;font-weight:600}.tl small{font-size:11.5px}
+.tl.s-insp{background:var(--insp);color:#08130c}
+.tl.s-clean{background:var(--clean);color:var(--ink)}
+.tl.s-prog{background:var(--prog);color:#111}
+.tl.s-dirty{background:var(--head);box-shadow:inset 0 0 0 1px var(--soft);color:var(--ink)}.tl.s-dirty small{color:var(--mute)}
+.tl.turn{outline:2px solid var(--red);outline-offset:2px}
+.tl.turn.s-dirty small{color:var(--red)}
+#example[data-hl=insp] .tl:not(.s-insp),#example[data-hl=clean] .tl:not(.s-clean),#example[data-hl=prog] .tl:not(.s-prog),#example[data-hl=dirty] .tl:not(.s-dirty),#example[data-hl=turn] .tl:not(.turn){opacity:.15}
+#example[data-hl=insp] .t i:not(.s-insp),#example[data-hl=clean] .t i:not(.s-clean),#example[data-hl=prog] .t i:not(.s-prog),#example[data-hl=dirty] .t i:not(.s-dirty){opacity:.25}
+.tag{margin:16px 0 0;font-size:13px;color:var(--mute)}
+@media(max-width:820px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{padding-left:0}}
+@media(max-width:560px){.fl summary{grid-template-columns:minmax(0,1fr) auto 14px}.fl .bar{grid-column:1/-1;grid-row:2}}
 </style>
 <section id="example" aria-labelledby="ex-h"><div class="w">
   <p class="sec" id="ex-h">A morning on the board <i>↓</i></p>
   <div class="figs">
-    <div><span>Rooms to clean</span><b>44</b><small>31 departures · 3 linen</small></div>
-    <div><span>Done</span><b>18</b><small>41% of rooms to clean</small></div>
-    <div><span>Turnovers</span><b>7</b><small>departure + arrival today</small></div>
-    <div><span>Dirty now</span><b>6</b><small>after checkout</small></div>
+    <div><span>Rooms to clean</span><b>44</b><small>31 departures · 3 linen · 10 dirty</small></div>
+    <div><span>Done</span><b>18</b><small>41% · 6 of them inspected</small></div>
+    <div><span>Turnovers left</span><b>5</b><small>of 7 · clean these first</small></div>
+    <div><span>Still dirty</span><b>21</b><small>5 more in progress</small></div>
   </div>
+  <div class="ex-prog">
+    <div class="t" role="img" aria-label="44 rooms: 6 inspected, 12 clean, 5 in progress, 21 dirty"><i class="s-insp" style="flex:6"></i><i class="s-clean" style="flex:12"></i><i class="s-prog" style="flex:5"></i><i class="s-dirty" style="flex:21"></i></div>
+    <div class="key" role="group" aria-label="Highlight rooms by status">
+      <button type="button" data-st="insp" aria-pressed="false"><i style="background:var(--insp)"></i>Inspected <b>6</b></button>
+      <button type="button" data-st="clean" aria-pressed="false"><i style="background:var(--clean)"></i>Clean <b>12</b></button>
+      <button type="button" data-st="prog" aria-pressed="false"><i style="background:var(--prog)"></i>In progress <b>5</b></button>
+      <button type="button" data-st="dirty" aria-pressed="false"><i style="background:var(--dirty)"></i>Dirty <b>21</b></button>
+      <button type="button" data-st="turn" aria-pressed="false"><i style="outline:2px solid var(--red);outline-offset:1px;width:8px;height:8px"></i>Turnover <b>7</b></button>
+    </div>
+  </div>
+  <p class="pri-h">Priority rooms: turnovers, clean first <i>↓</i></p>
+  <ul class="pri"><li><b>304</b><span>Floor 3 · Maria</span><span class="st s-prog">In progress</span></li><li><b>415</b><span>Floors 4 and 5 · Bino</span><span class="st s-prog">In progress</span></li><li><b>309</b><span>Floor 3 · Maria</span><span class="st s-dirty">Dirty</span></li><li><b>312</b><span>Floor 3 · Maria</span><span class="st s-dirty">Dirty</span></li><li><b>607</b><span>Floor 6 · Shams + Dilshan</span><span class="st s-dirty">Dirty</span></li></ul>
   <ul class="fl" aria-label="Work by floor">
-    <li><span class="n">Floor 2<small>Kamran</small></span><span class="t" style="width:60%"><i style="flex:7;background:var(--ink)"></i><i style="flex:1;background:var(--y)"></i><i style="flex:1;background:var(--red)"></i></span><b>9</b></li>
-    <li><span class="n">Floor 3<small>Maria</small></span><span class="t" style="width:67%"><i style="flex:4;background:var(--ink)"></i><i style="flex:1;background:var(--y)"></i><i style="flex:5;background:var(--red)"></i></span><b>10</b></li>
-    <li><span class="n">Floors 4 and 5<small>Bino</small></span><span class="t" style="width:67%"><i style="flex:8;background:var(--ink)"></i><i style="flex:2;background:var(--red)"></i></span><b>10</b></li>
-    <li><span class="n">Floor 6<small>Shams + Dilshan</small></span><span class="t" style="width:100%"><i style="flex:12;background:var(--ink)"></i><i style="flex:1;background:var(--y)"></i><i style="flex:2;background:var(--red)"></i></span><b>15</b></li>
+    <li><details><summary><span class="n">Floor 2<small>Kamran</small></span><span class="bar"><span class="t" style="width:60%" aria-hidden="true"><i class="s-insp" style="flex:3"></i><i class="s-clean" style="flex:3"></i><i class="s-prog" style="flex:1"></i><i class="s-dirty" style="flex:2"></i></span><small>7 departures · 1 linen · 1 dirty · No turnovers left</small></span><b>6<span> / 9</span></b><span class="chev" aria-hidden="true"></span></summary>
+      <ul class="tiles" aria-label="Floor 2 rooms"><li class="tl s-insp" data-st="insp" aria-label="Room 201, departure, inspected" title="Room 201, departure, inspected"><b>201</b><small>Inspected</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 202, departure, clean" title="Room 202, departure, clean"><b>202</b><small>Clean</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 203, dirty room, clean" title="Room 203, dirty room, clean"><b>203</b><small>Clean</small></li><li class="tl s-insp" data-st="insp" aria-label="Room 204, departure, inspected" title="Room 204, departure, inspected"><b>204</b><small>Inspected</small></li><li class="tl s-prog" data-st="prog" aria-label="Room 205, departure, in progress" title="Room 205, departure, in progress"><b>205</b><small>In progress</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 206, departure, dirty" title="Room 206, departure, dirty"><b>206</b><small>Dirty</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 207, linen change, dirty" title="Room 207, linen change, dirty"><b>207</b><small>Dirty</small></li><li class="tl s-insp turn" data-st="insp" aria-label="Room 208, departure, inspected, turnover" title="Room 208, departure, inspected, turnover"><b>208</b><small>Inspected</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 210, departure, clean" title="Room 210, departure, clean"><b>210</b><small>Clean</small></li></ul></details></li>
+    <li><details open><summary><span class="n">Floor 3<small>Maria</small></span><span class="bar"><span class="t" style="width:67%" aria-hidden="true"><i class="s-clean" style="flex:2"></i><i class="s-prog" style="flex:1"></i><i class="s-dirty" style="flex:7"></i></span><small>4 departures · 1 linen · 5 dirty · <em>3 turnovers left</em></small></span><b>2<span> / 10</span></b><span class="chev" aria-hidden="true"></span></summary>
+      <ul class="tiles" aria-label="Floor 3 rooms"><li class="tl s-clean" data-st="clean" aria-label="Room 301, dirty room, clean" title="Room 301, dirty room, clean"><b>301</b><small>Clean</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 302, dirty room, clean" title="Room 302, dirty room, clean"><b>302</b><small>Clean</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 303, dirty room, dirty" title="Room 303, dirty room, dirty"><b>303</b><small>Dirty</small></li><li class="tl s-prog turn" data-st="prog" aria-label="Room 304, departure, in progress, turnover" title="Room 304, departure, in progress, turnover"><b>304</b><small>In progress</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 305, dirty room, dirty" title="Room 305, dirty room, dirty"><b>305</b><small>Dirty</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 306, dirty room, dirty" title="Room 306, dirty room, dirty"><b>306</b><small>Dirty</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 307, departure, dirty" title="Room 307, departure, dirty"><b>307</b><small>Dirty</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 308, linen change, dirty" title="Room 308, linen change, dirty"><b>308</b><small>Dirty</small></li><li class="tl s-dirty turn" data-st="dirty" aria-label="Room 309, departure, dirty, turnover" title="Room 309, departure, dirty, turnover"><b>309</b><small>Dirty</small></li><li class="tl s-dirty turn" data-st="dirty" aria-label="Room 312, departure, dirty, turnover" title="Room 312, departure, dirty, turnover"><b>312</b><small>Dirty</small></li></ul></details></li>
+    <li><details><summary><span class="n">Floors 4 and 5<small>Bino</small></span><span class="bar"><span class="t" style="width:67%" aria-hidden="true"><i class="s-insp" style="flex:2"></i><i class="s-clean" style="flex:4"></i><i class="s-prog" style="flex:2"></i><i class="s-dirty" style="flex:2"></i></span><small>8 departures · 2 dirty · <em>1 turnover left</em></small></span><b>6<span> / 10</span></b><span class="chev" aria-hidden="true"></span></summary>
+      <ul class="tiles" aria-label="Floors 4 and 5 rooms"><li class="tl s-insp" data-st="insp" aria-label="Room 401, departure, inspected" title="Room 401, departure, inspected"><b>401</b><small>Inspected</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 403, departure, clean" title="Room 403, departure, clean"><b>403</b><small>Clean</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 406, dirty room, clean" title="Room 406, dirty room, clean"><b>406</b><small>Clean</small></li><li class="tl s-insp" data-st="insp" aria-label="Room 410, departure, inspected" title="Room 410, departure, inspected"><b>410</b><small>Inspected</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 412, departure, dirty" title="Room 412, departure, dirty"><b>412</b><small>Dirty</small></li><li class="tl s-prog turn" data-st="prog" aria-label="Room 415, departure, in progress, turnover" title="Room 415, departure, in progress, turnover"><b>415</b><small>In progress</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 502, departure, clean" title="Room 502, departure, clean"><b>502</b><small>Clean</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 505, departure, clean" title="Room 505, departure, clean"><b>505</b><small>Clean</small></li><li class="tl s-prog" data-st="prog" aria-label="Room 508, departure, in progress" title="Room 508, departure, in progress"><b>508</b><small>In progress</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 511, dirty room, dirty" title="Room 511, dirty room, dirty"><b>511</b><small>Dirty</small></li></ul></details></li>
+    <li><details><summary><span class="n">Floor 6<small>Shams + Dilshan</small></span><span class="bar"><span class="t" style="width:100%" aria-hidden="true"><i class="s-insp" style="flex:1"></i><i class="s-clean" style="flex:3"></i><i class="s-prog" style="flex:1"></i><i class="s-dirty" style="flex:10"></i></span><small>12 departures · 1 linen · 2 dirty · <em>1 turnover left</em></small></span><b>4<span> / 15</span></b><span class="chev" aria-hidden="true"></span></summary>
+      <ul class="tiles" aria-label="Floor 6 rooms"><li class="tl s-insp" data-st="insp" aria-label="Room 601, departure, inspected" title="Room 601, departure, inspected"><b>601</b><small>Inspected</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 602, departure, dirty" title="Room 602, departure, dirty"><b>602</b><small>Dirty</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 603, departure, clean" title="Room 603, departure, clean"><b>603</b><small>Clean</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 604, departure, dirty" title="Room 604, departure, dirty"><b>604</b><small>Dirty</small></li><li class="tl s-prog" data-st="prog" aria-label="Room 605, departure, in progress" title="Room 605, departure, in progress"><b>605</b><small>In progress</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 606, departure, dirty" title="Room 606, departure, dirty"><b>606</b><small>Dirty</small></li><li class="tl s-dirty turn" data-st="dirty" aria-label="Room 607, departure, dirty, turnover" title="Room 607, departure, dirty, turnover"><b>607</b><small>Dirty</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 608, departure, dirty" title="Room 608, departure, dirty"><b>608</b><small>Dirty</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 609, departure, dirty" title="Room 609, departure, dirty"><b>609</b><small>Dirty</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 610, departure, dirty" title="Room 610, departure, dirty"><b>610</b><small>Dirty</small></li><li class="tl s-clean turn" data-st="clean" aria-label="Room 611, departure, clean, turnover" title="Room 611, departure, clean, turnover"><b>611</b><small>Clean</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 612, dirty room, dirty" title="Room 612, dirty room, dirty"><b>612</b><small>Dirty</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 613, linen change, dirty" title="Room 613, linen change, dirty"><b>613</b><small>Dirty</small></li><li class="tl s-clean" data-st="clean" aria-label="Room 614, dirty room, clean" title="Room 614, dirty room, clean"><b>614</b><small>Clean</small></li><li class="tl s-dirty" data-st="dirty" aria-label="Room 615, departure, dirty" title="Room 615, departure, dirty"><b>615</b><small>Dirty</small></li></ul></details></li>
   </ul>
-  <p class="key"><span><i style="background:var(--ink)"></i>Departure</span><span><i style="background:var(--y)"></i>Linen change</span><span><i style="background:var(--red)"></i>Dirty room</span></p>
-  <p class="tag">Example figures.</p>
+  <p class="tag">Example figures. Open a floor to see its rooms as on the Live monitor; press a status to highlight it.</p>
 </div></section>
+<script>
+(()=>{const ex=document.getElementById('example');if(!ex)return;const bs=[...ex.querySelectorAll('.key button')];
+ bs.forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';bs.forEach(x=>x.setAttribute('aria-pressed','false'));
+  if(on){b.setAttribute('aria-pressed','true');ex.dataset.hl=b.dataset.st;ex.querySelectorAll('.fl details').forEach(d=>d.open=true)}else delete ex.dataset.hl}))})();
+</script>
 
 <style>
 .steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
